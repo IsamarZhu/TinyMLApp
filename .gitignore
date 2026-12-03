@@ -72,3 +72,13 @@ build/
 
 # macOS
 .DS_Store
+
+# Downloaded model packages and replay data (see scripts/assets.py)
+*.mlpackage/
+/TinyMLApp/TrackingDemo/
+/asset-uploads/
+/.asset-cache/
+/.venv-assets/
+
+# Python bytecode
+__pycache__/

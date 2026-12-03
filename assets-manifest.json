@@ -1,0 +1,44 @@
+{
+  "archives": [
+    {
+      "name": "app-models.zip",
+      "url": "https://drive.google.com/file/d/1tU8Sn5DX2yKYKutStWF3OSsMc8wNWcJQ/view",
+      "sha256": "54febd2e72fbe1377c83a238191ddfd400689add952cf07317c146c8e31e0d13",
+      "bytes": 284584802,
+      "paths": [
+        "TinyMLApp/DeAOTTMemoryWrite_FP32.mlpackage",
+        "TinyMLApp/DeAOTTReference_FP32.mlpackage",
+        "TinyMLApp/DeAOTTVideoStep_FP32.mlpackage",
+        "TinyMLApp/DinoV2Small_FP32.mlpackage",
+        "TinyMLApp/EfficientViTSamL0Decoder_FP32.mlpackage",
+        "TinyMLApp/EfficientViTSamL0Encoder_FP32.mlpackage",
+        "TinyMLApp/Resources/LightHQDecoder_FP16.mlpackage",
+        "TinyMLApp/Resources/LightHQEncoder_FP16.mlpackage"
+      ]
+    },
+    {
+      "name": "tracking-demo.zip",
+      "url": "https://drive.google.com/file/d/1fPv2j3Nk7HFvMJug3oP8A7mxeIGM5WmH/view",
+      "sha256": "7f11f3c1e574532d5934434b451bc455a55665ef88ac8ec49df44f2442169955",
+      "bytes": 173710287,
+      "paths": [
+        "TinyMLApp/TrackingDemo"
+      ]
+    },
+    {
+      "name": "conversion-models.zip",
+      "url": "https://drive.google.com/file/d/1_PpPyC02gDN_EZydbMAaJkBvqA-xT5B7/view",
+      "sha256": "18c331d8a60c5732edf9daec93429067f935cd3cb4f470c5e74795195a914da9",
+      "bytes": 87234335,
+      "paths": [
+        "coreML conversion/DeAOT-T/DeAOTTEncoder_FP32.mlpackage",
+        "coreML conversion/DeAOT-T/DeAOTTPropagation_FP32.mlpackage",
+        "coreML conversion/light HQSAM/LightHQDecoder_FP16.mlpackage",
+        "coreML conversion/light HQSAM/LightHQDecoder_FP32.mlpackage",
+        "coreML conversion/light HQSAM/LightHQEncoder_FP16.mlpackage",
+        "coreML conversion/light HQSAM/LightHQEncoder_FP32.mlpackage"
+      ]
+    }
+  ],
+  "drive_folder_url": "https://drive.google.com/drive/folders/1JqZqbGoHSdqYBr9YJq6Cm5mky52Pndys?usp=sharing"
+}

@@ -27,12 +27,12 @@ struct ContentView: View {
                         Button("Upload photo", systemImage: "photo") { choosePhoto() }
                         Button("Take photo", systemImage: "camera") { takePhoto() }
                     }
-                    Button("Light HQ-SAM + DeAOT") {
+                    Button("EfficientViT-SAM + DeAOT-T") {
                         restart()
                         trackingMode = true
                     }
                 } label: {
-                    Label(trackingMode ? "Light HQ-SAM + DeAOT" : "Light HQ-SAM", systemImage: "chevron.down")
+                    Label(trackingMode ? "EfficientViT-SAM + DeAOT-T" : "Light HQ-SAM", systemImage: "chevron.down")
                         .font(.headline)
                 }
                 Spacer()
@@ -43,9 +43,7 @@ struct ContentView: View {
             .padding(.horizontal)
 
             if trackingMode {
-                ContentUnavailableView("Video tracking coming soon", systemImage: "video",
-                                       description: Text("Choose Light HQ-SAM to segment a photo."))
-                    .frame(maxHeight: .infinity)
+                TrackingDemoView()
             } else if let image {
                 PhotoCanvas(image: image, mask: mask, box: $box) { mask = nil }
                     .allowsHitTesting(!busy)
@@ -55,11 +53,13 @@ struct ContentView: View {
                     .frame(maxHeight: .infinity)
             }
 
-            InstructionBar(trackingMode: trackingMode, hasImage: image != nil,
+            if !trackingMode {
+                InstructionBar(trackingMode: trackingMode, hasImage: image != nil,
                            hasBox: box != nil, hasMask: mask != nil, busy: busy,
                            benchmarking: benchmarking, benchmarkComplete: benchmarkComplete,
                            run: runSegmentation, benchmark: runBenchmark,
                            clear: { box = nil; mask = nil })
+            }
         }
         .onDisappear { benchmarkTask?.cancel() }
         .padding(.vertical)
@@ -187,10 +187,11 @@ struct ContentView: View {
     }
 }
 
-private struct PhotoCanvas: View {
+struct PhotoCanvas: View {
     let image: UIImage
     let mask: CGImage?
     @Binding var box: CGRect?
+    var savedBoxes: [CGRect] = []
     let selectionChanged: () -> Void
 
     var body: some View {
@@ -201,6 +202,12 @@ private struct PhotoCanvas: View {
                 Image(uiImage: image).resizable()
                 if let mask {
                     Image(decorative: mask, scale: 1).resizable()
+                }
+                ForEach(savedBoxes.indices, id: \.self) { index in
+                    let saved = savedBoxes[index]
+                    Rectangle().stroke(.green, lineWidth: 2)
+                        .frame(width: saved.width * size.width, height: saved.height * size.height)
+                        .position(x: saved.midX * size.width, y: saved.midY * size.height)
                 }
                 if let box {
                     Rectangle()

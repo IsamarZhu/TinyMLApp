@@ -1,0 +1,1157 @@
+{
+  "buildConfiguration" : "Release",
+  "clip" : "1001_3iEIq5HBY1s",
+  "computeUnits" : "CPU + GPU",
+  "configuration" : "deaott__efficientvit_sam_l0",
+  "device" : "iPhone14,2",
+  "framePreprocessingTimed" : false,
+  "height" : 360,
+  "initialization" : {
+    "modelLoadMs" : {
+      "dino" : 352.53129166085273,
+      "refinerDecoder" : 171.65908333845437,
+      "refinerEncoder" : 383.1509998999536,
+      "trackerMemoryWrite" : 35.637583350762725,
+      "trackerStep" : 325.26700000744313
+    },
+    "seedStageMs" : {
+      "dinoDescriptorPooling" : 3.5175833618268371,
+      "dinoInputRead" : 18.216708325780928,
+      "dinoPrediction" : 143.57887499500066,
+      "trackerSeedRead" : 29.761250014416873
+    },
+    "seedWasWarmedUp" : false,
+    "totalSeedMs" : 195.15512499492615
+  },
+  "iOS" : "18.6.2",
+  "meanMs" : 330.10122537433,
+  "medianMs" : 304.56981249153614,
+  "mode" : "demo",
+  "objects" : 3,
+  "p90Ms" : 315.67283323965967,
+  "parity" : {
+    "comparison" : "PyTorch label maps",
+    "evaluatedFrames" : 44,
+    "meanObjectIoU" : 0.99988454427988216,
+    "minObjectIoU" : 0.98624667258207632,
+    "objectFramePairs" : 132,
+    "perFrame" : [
+      {
+        "differingPixels" : 2,
+        "frameIndex" : 1,
+        "objects" : [
+          {
+            "intersection" : 10811,
+            "iou" : 0.99990751017388091,
+            "objectID" : 1,
+            "union" : 10812
+          },
+          {
+            "intersection" : 2165,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2165
+          },
+          {
+            "intersection" : 2041,
+            "iou" : 0.99951028403525954,
+            "objectID" : 3,
+            "union" : 2042
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 2,
+        "objects" : [
+          {
+            "intersection" : 11543,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 11543
+          },
+          {
+            "intersection" : 2256,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2256
+          },
+          {
+            "intersection" : 2582,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2582
+          }
+        ]
+      },
+      {
+        "differingPixels" : 31,
+        "frameIndex" : 3,
+        "objects" : [
+          {
+            "intersection" : 11566,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 11566
+          },
+          {
+            "intersection" : 2223,
+            "iou" : 0.98624667258207632,
+            "objectID" : 2,
+            "union" : 2254
+          },
+          {
+            "intersection" : 2552,
+            "iou" : 0.9996083039561301,
+            "objectID" : 3,
+            "union" : 2553
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 4,
+        "objects" : [
+          {
+            "intersection" : 11872,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 11872
+          },
+          {
+            "intersection" : 2302,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2302
+          },
+          {
+            "intersection" : 2279,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2279
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 5,
+        "objects" : [
+          {
+            "intersection" : 11894,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 11894
+          },
+          {
+            "intersection" : 2328,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2328
+          },
+          {
+            "intersection" : 2034,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2034
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 6,
+        "objects" : [
+          {
+            "intersection" : 12219,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12219
+          },
+          {
+            "intersection" : 2378,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2378
+          },
+          {
+            "intersection" : 2537,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2537
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 7,
+        "objects" : [
+          {
+            "intersection" : 12309,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12309
+          },
+          {
+            "intersection" : 2375,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2375
+          },
+          {
+            "intersection" : 2587,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2587
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 8,
+        "objects" : [
+          {
+            "intersection" : 12777,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12777
+          },
+          {
+            "intersection" : 2362,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2362
+          },
+          {
+            "intersection" : 2667,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2667
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 9,
+        "objects" : [
+          {
+            "intersection" : 12843,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12843
+          },
+          {
+            "intersection" : 2382,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2382
+          },
+          {
+            "intersection" : 2716,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2716
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 10,
+        "objects" : [
+          {
+            "intersection" : 12624,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12624
+          },
+          {
+            "intersection" : 2518,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2518
+          },
+          {
+            "intersection" : 2371,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2371
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 11,
+        "objects" : [
+          {
+            "intersection" : 12779,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12779
+          },
+          {
+            "intersection" : 2424,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2424
+          },
+          {
+            "intersection" : 2277,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2277
+          }
+        ]
+      },
+      {
+        "differingPixels" : 1,
+        "frameIndex" : 12,
+        "objects" : [
+          {
+            "intersection" : 12583,
+            "iou" : 0.9999205340114431,
+            "objectID" : 1,
+            "union" : 12584
+          },
+          {
+            "intersection" : 2533,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2533
+          },
+          {
+            "intersection" : 2358,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2358
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 13,
+        "objects" : [
+          {
+            "intersection" : 12319,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12319
+          },
+          {
+            "intersection" : 2574,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2574
+          },
+          {
+            "intersection" : 1905,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1905
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 14,
+        "objects" : [
+          {
+            "intersection" : 12301,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12301
+          },
+          {
+            "intersection" : 2570,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2570
+          },
+          {
+            "intersection" : 2283,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2283
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 15,
+        "objects" : [
+          {
+            "intersection" : 12326,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12326
+          },
+          {
+            "intersection" : 2663,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2663
+          },
+          {
+            "intersection" : 2465,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2465
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 16,
+        "objects" : [
+          {
+            "intersection" : 12048,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12048
+          },
+          {
+            "intersection" : 2738,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2738
+          },
+          {
+            "intersection" : 2895,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2895
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 17,
+        "objects" : [
+          {
+            "intersection" : 12644,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12644
+          },
+          {
+            "intersection" : 2915,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2915
+          },
+          {
+            "intersection" : 2150,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2150
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 18,
+        "objects" : [
+          {
+            "intersection" : 12894,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12894
+          },
+          {
+            "intersection" : 2994,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2994
+          },
+          {
+            "intersection" : 2473,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2473
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 19,
+        "objects" : [
+          {
+            "intersection" : 13564,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13564
+          },
+          {
+            "intersection" : 3183,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 3183
+          },
+          {
+            "intersection" : 2248,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2248
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 20,
+        "objects" : [
+          {
+            "intersection" : 13610,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13610
+          },
+          {
+            "intersection" : 3369,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 3369
+          },
+          {
+            "intersection" : 2630,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2630
+          }
+        ]
+      },
+      {
+        "differingPixels" : 2,
+        "frameIndex" : 21,
+        "objects" : [
+          {
+            "intersection" : 15052,
+            "iou" : 0.99986714494486517,
+            "objectID" : 1,
+            "union" : 15054
+          },
+          {
+            "intersection" : 3600,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 3600
+          },
+          {
+            "intersection" : 2246,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2246
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 22,
+        "objects" : [
+          {
+            "intersection" : 14546,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14546
+          },
+          {
+            "intersection" : 3570,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 3570
+          },
+          {
+            "intersection" : 2502,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2502
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 23,
+        "objects" : [
+          {
+            "intersection" : 14405,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14405
+          },
+          {
+            "intersection" : 4029,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4029
+          },
+          {
+            "intersection" : 2253,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2253
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 24,
+        "objects" : [
+          {
+            "intersection" : 14721,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14721
+          },
+          {
+            "intersection" : 4055,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4055
+          },
+          {
+            "intersection" : 1818,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1818
+          }
+        ]
+      },
+      {
+        "differingPixels" : 2,
+        "frameIndex" : 25,
+        "objects" : [
+          {
+            "intersection" : 14322,
+            "iou" : 0.99993018222439434,
+            "objectID" : 1,
+            "union" : 14323
+          },
+          {
+            "intersection" : 4332,
+            "iou" : 0.99976921301638588,
+            "objectID" : 2,
+            "union" : 4333
+          },
+          {
+            "intersection" : 2115,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2115
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 26,
+        "objects" : [
+          {
+            "intersection" : 13524,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13524
+          },
+          {
+            "intersection" : 4642,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4642
+          },
+          {
+            "intersection" : 1933,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1933
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 27,
+        "objects" : [
+          {
+            "intersection" : 13647,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13647
+          },
+          {
+            "intersection" : 4669,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4669
+          },
+          {
+            "intersection" : 1739,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1739
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 28,
+        "objects" : [
+          {
+            "intersection" : 13768,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13768
+          },
+          {
+            "intersection" : 4711,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4711
+          },
+          {
+            "intersection" : 1846,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1846
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 29,
+        "objects" : [
+          {
+            "intersection" : 14144,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14144
+          },
+          {
+            "intersection" : 4916,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4916
+          },
+          {
+            "intersection" : 1535,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1535
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 30,
+        "objects" : [
+          {
+            "intersection" : 14240,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14240
+          },
+          {
+            "intersection" : 4901,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4901
+          },
+          {
+            "intersection" : 1823,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1823
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 31,
+        "objects" : [
+          {
+            "intersection" : 14233,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14233
+          },
+          {
+            "intersection" : 4832,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4832
+          },
+          {
+            "intersection" : 1713,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1713
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 32,
+        "objects" : [
+          {
+            "intersection" : 14336,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14336
+          },
+          {
+            "intersection" : 4838,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4838
+          },
+          {
+            "intersection" : 1687,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1687
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 33,
+        "objects" : [
+          {
+            "intersection" : 14519,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14519
+          },
+          {
+            "intersection" : 5099,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5099
+          },
+          {
+            "intersection" : 1586,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1586
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 34,
+        "objects" : [
+          {
+            "intersection" : 14798,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14798
+          },
+          {
+            "intersection" : 5051,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5051
+          },
+          {
+            "intersection" : 1568,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1568
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 35,
+        "objects" : [
+          {
+            "intersection" : 14864,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14864
+          },
+          {
+            "intersection" : 5285,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5285
+          },
+          {
+            "intersection" : 1411,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1411
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 36,
+        "objects" : [
+          {
+            "intersection" : 15176,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 15176
+          },
+          {
+            "intersection" : 5524,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5524
+          },
+          {
+            "intersection" : 1354,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1354
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 37,
+        "objects" : [
+          {
+            "intersection" : 15328,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 15328
+          },
+          {
+            "intersection" : 5554,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5554
+          },
+          {
+            "intersection" : 1199,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1199
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 38,
+        "objects" : [
+          {
+            "intersection" : 15614,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 15614
+          },
+          {
+            "intersection" : 5652,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5652
+          },
+          {
+            "intersection" : 1159,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1159
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 39,
+        "objects" : [
+          {
+            "intersection" : 15780,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 15780
+          },
+          {
+            "intersection" : 5731,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5731
+          },
+          {
+            "intersection" : 1085,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1085
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 40,
+        "objects" : [
+          {
+            "intersection" : 16849,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 16849
+          },
+          {
+            "intersection" : 5911,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5911
+          },
+          {
+            "intersection" : 920,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 920
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 41,
+        "objects" : [
+          {
+            "intersection" : 16973,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 16973
+          },
+          {
+            "intersection" : 5986,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5986
+          },
+          {
+            "intersection" : 765,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 765
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 42,
+        "objects" : [
+          {
+            "intersection" : 16711,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 16711
+          },
+          {
+            "intersection" : 6101,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 6101
+          },
+          {
+            "intersection" : 635,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 635
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 43,
+        "objects" : [
+          {
+            "intersection" : 17006,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 17006
+          },
+          {
+            "intersection" : 6345,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 6345
+          },
+          {
+            "intersection" : 481,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 481
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 44,
+        "objects" : [
+          {
+            "intersection" : 17488,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 17488
+          },
+          {
+            "intersection" : 6384,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 6384
+          },
+          {
+            "intersection" : 385,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 385
+          }
+        ]
+      }
+    ],
+    "pixelIdenticalFrames" : 39,
+    "referenceConfiguration" : "deaott__efficientvit_sam_l0",
+    "referencePrecision" : "FP32",
+    "referenceRefinementInterval" : 1,
+    "referenceRepoCommit" : "16416cf28aacba821684042c5012b412974ef531",
+    "referenceTorchVersion" : "2.7.0"
+  },
+  "perFrameMs" : [
+    1313.9718750026077,
+    321.56358333304524,
+    301.53420835267752,
+    300.12320831883699,
+    298.85766666848212,
+    304.56645833328366,
+    303.10720833949745,
+    304.57316664978862,
+    301.45479168277234,
+    303.329374990426,
+    304.22654165886343,
+    315.36583334673196,
+    308.79349994938821,
+    315.67283323965967,
+    308.55575005989522,
+    306.4128749538213,
+    311.58187496475875,
+    306.18820828385651,
+    289.97054172214121,
+    303.45812498126179,
+    295.077666756697,
+    299.94075000286102,
+    304.13675005547702,
+    302.60562500916421,
+    321.02108327671885,
+    306.78337498102337,
+    306.15945835597813,
+    303.34587499964982,
+    304.37479168176651,
+    307.26383335422724,
+    375.59333327226341,
+    303.31695836503059,
+    310.53150002844632,
+    304.46625000331551,
+    309.18470828328282,
+    310.71512494236231,
+    307.49237502459437,
+    308.52429172955453,
+    304.0172082837671,
+    306.25912500545382,
+    303.41779172886163,
+    301.44941667094827,
+    300.67591660190374,
+    304.7930832253769
+  ],
+  "precision" : "FP32",
+  "referenceSeedComputedOnDevice" : false,
+  "refinementInterval" : 1,
+  "seedInitializationMs" : 195.15512499492615,
+  "skippedFramePolicy" : "tracker_only",
+  "timedFrames" : 44,
+  "warmupSteps" : 0,
+  "width" : 640
+}

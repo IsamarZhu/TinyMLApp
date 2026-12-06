@@ -19,9 +19,86 @@ nonisolated struct TrackingFixture: Codable, Sendable {
     let trackerHeight, trackerWidth, gridHeight, gridWidth: Int
     let dinoRows, dinoCols, refinerHeight, refinerWidth: Int
 
+    var objectCount: Int? = nil
+    var dataset: String? = nil
+
     static let demo = Self(clip: "1001_3iEIq5HBY1s", frameCount: 45, width: 640, height: 360,
                            trackerHeight: 353, trackerWidth: 641, gridHeight: 23, gridWidth: 41,
                            dinoRows: 21, dinoCols: 37, refinerHeight: 576, refinerWidth: 1024)
+}
+
+nonisolated enum RefinementCadence: Int, CaseIterable, Sendable {
+    case everyFrame = 1
+    case everyThirdFrame = 3
+
+    var title: String {
+        switch self {
+        case .everyFrame: "Every frame"
+        case .everyThirdFrame: "Every 3 frames"
+        }
+    }
+}
+
+nonisolated struct RefinementSchedule {
+    let cadence: RefinementCadence
+    private var memoryPending = false
+
+    init(cadence: RefinementCadence) { self.cadence = cadence }
+
+    // Frame zero is the reference. Match the Python scheduler's 1, 1+n, … phase.
+    mutating func step(_ index: Int) -> (refine: Bool, writeMemory: Bool) {
+        if index.isMultiple(of: 30) { memoryPending = true }
+        let refine = (index - 1).isMultiple(of: cadence.rawValue)
+        let write = refine && memoryPending
+        if write { memoryPending = false }
+        return (refine, write)
+    }
+}
+
+nonisolated enum TrackingCompute: String, CaseIterable, Sendable {
+    case cpu = "CPU only"
+    case cpuAndGPU = "CPU + GPU"
+    case cpuAndNeuralEngine = "CPU + Neural Engine"
+    case all = "All compute units"
+
+    var units: MLComputeUnits {
+        switch self {
+        case .cpu: .cpuOnly
+        case .cpuAndGPU: .cpuAndGPU
+        case .cpuAndNeuralEngine: .cpuAndNeuralEngine
+        case .all: .all
+        }
+    }
+}
+
+nonisolated struct TrackingInitialization: Sendable {
+    let modelLoadMs: [String: Double]
+    let seedStageMs: [String: Double]
+    let totalSeedMs: Double
+}
+
+nonisolated struct TrackingFrameProfile: Sendable {
+    let index: Int
+    let milliseconds: [String: Double]
+    let longTermTokens: Int
+    let longTermWriteScheduled: Bool
+}
+
+nonisolated private struct ModelStepTiming {
+    let enabled: Bool
+    private(set) var milliseconds: [String: Double] = [:]
+
+    mutating func record(_ name: String, milliseconds value: Double) {
+        if enabled { milliseconds[name] = value }
+    }
+
+    mutating func measure<T>(_ name: String, _ work: () throws -> T) rethrows -> T {
+        guard enabled else { return try work() }
+        let start = ProcessInfo.processInfo.systemUptime
+        let result = try work()
+        milliseconds[name] = 1000 * (ProcessInfo.processInfo.systemUptime - start)
+        return result
+    }
 }
 
 // Matches the repository's 640-wide, three-object benchmark fixture.
@@ -32,10 +109,12 @@ nonisolated struct TrackingReplay: Sendable {
     private let channels = [128, 512, 512]
     private let names = ["k", "v", "id"]
     let resources: URL
+    let compute: TrackingCompute
 
-    init(resources: URL, fixture: TrackingFixture = .demo) {
+    init(resources: URL, fixture: TrackingFixture = .demo, compute: TrackingCompute = .cpu) {
         self.resources = resources
         self.fixture = fixture
+        self.compute = compute
     }
 
     private struct Entry {
@@ -93,7 +172,7 @@ nonisolated struct TrackingReplay: Sendable {
 
     private func model(_ name: String) throws -> MLModel {
         let configuration = MLModelConfiguration()
-        configuration.computeUnits = .cpuOnly
+        configuration.computeUnits = compute.units
         let compiled = resources.appendingPathComponent(name + "_FP32.mlmodelc")
         if FileManager.default.fileExists(atPath: compiled.path) {
             return try MLModel(contentsOf: compiled, configuration: configuration)
@@ -116,116 +195,258 @@ nonisolated struct TrackingReplay: Sendable {
         try model.prediction(from: MLDictionaryFeatureProvider(dictionary: inputs))
     }
 
-    func run(warmup: Int = 0, firstFrame: Data? = nil, boxes: [CGRect] = [],
-             nextFrame: (() async -> Data?)? = nil,
+    // Uses the demo RGB frame and supplied annotation with the live initializer.
+    // The timed replay keeps its existing seed for parity with older reports.
+    func benchmarkReferenceInitialization() throws -> [String: Double] {
+        var timings: [String: Double] = [:]
+        let loadStart = ProcessInfo.processInfo.systemUptime
+        let reference = try model("DeAOTTReference")
+        timings["modelLoadMs"] = 1000 * (ProcessInfo.processInfo.systemUptime - loadStart)
+        let labels = Array(try data("labels.bin"))
+        let rgb = try data("rgb_0.bin")
+
+        let start = ProcessInfo.processInfo.systemUptime
+        let prepared = try prepare(rgb, refine: false)
+        let mask = try oneHot(labels)
+        let predictionStart = ProcessInfo.processInfo.systemUptime
+        timings["inputPreparationMs"] = 1000 * (predictionStart - start)
+        let prediction = try infer(reference, ["image": prepared.tracker, "one_hot": mask])
+        let packingStart = ProcessInfo.processInfo.systemUptime
+        timings["trackerReferencePredictionMs"] = 1000 * (packingStart - predictionStart)
+        let memory = try referenceMemory(prediction, labels: labels, objectCount: 3)
+        withExtendedLifetime(memory) {}
+        let end = ProcessInfo.processInfo.systemUptime
+        timings["trackerMemorySetupMs"] = 1000 * (end - packingStart)
+        timings["totalMsExcludingModelLoad"] = 1000 * (end - start)
+        return timings
+    }
+
+    private func referenceMemory(_ prediction: MLFeatureProvider, labels: [UInt8], objectCount: Int)
+        throws -> (short: [[Float]], long: [[[Float]]]) {
+        let current = try ["key", "value", "id_value"].map { values(try output(prediction, $0)) }
+        let gridLabels = labelsOnGrid(labels)
+        let long = try (0...objectCount).map { object in
+            let cells = gridLabels.indices.filter { Int(gridLabels[$0]) == object }
+            guard !cells.isEmpty else {
+                throw TrackingReplayError.invalid("Object \(object) has no tracker cells. Draw larger, distinct boxes.")
+            }
+            return sliceMemory(current, cells)
+        }
+        return (spatialMemory(current), long)
+    }
+
+    func run(warmup: Int = 0, cadence: RefinementCadence = .everyFrame, firstFrame: Data? = nil, boxes: [CGRect] = [],
+             nextFrame: (() async -> Data?)? = nil, liveBenchmarkLimit: Int? = nil,
+             onInitialization: ((TrackingInitialization) async -> Void)? = nil,
+             onStageTiming: ((TrackingFrameProfile) async -> Void)? = nil,
              onFrame: (Int, Data, [UInt8]) async -> Void) async throws -> (Double, [Double]) {
-        let tracker = try model("DeAOTTVideoStep")
-        let writer = try model("DeAOTTMemoryWrite")
-        let encoder = try model("EfficientViTSamL0Encoder")
-        let decoder = try model("EfficientViTSamL0Decoder")
-        let appearance = try model("DinoV2Small")
+        func measured<T>(_ name: String, _ times: inout [String: Double], _ work: () throws -> T) rethrows -> T {
+            let start = ProcessInfo.processInfo.systemUptime
+            let result = try work()
+            times[name] = (ProcessInfo.processInfo.systemUptime - start) * 1000
+            return result
+        }
+
+        var loadTimes: [String: Double] = [:]
+        let tracker = try measured("trackerStep", &loadTimes) { try model("DeAOTTVideoStep") }
+        let writer = try measured("trackerMemoryWrite", &loadTimes) { try model("DeAOTTMemoryWrite") }
+        let encoder = try measured("refinerEncoder", &loadTimes) { try model("EfficientViTSamL0Encoder") }
+        let decoder = try measured("refinerDecoder", &loadTimes) { try model("EfficientViTSamL0Decoder") }
+        let appearance = try measured("dino", &loadTimes) { try model("DinoV2Small") }
+        let reference = try firstFrame.map { _ in
+            try measured("trackerReference", &loadTimes) { try model("DeAOTTReference") }
+        }
         func replay(_ count: Int, warmingUp: Bool) async throws -> (Double, [Double]) {
             let started = ProcessInfo.processInfo.systemUptime
+            var seedTimes: [String: Double] = [:]
             let initial: [UInt8]
             var banks: [[Entry]]
             var short: [[Float]]
             let objectCount: Int
-            if let firstFrame {
+            if let firstFrame, let reference {
                 guard (1...3).contains(boxes.count), nextFrame != nil, !warmingUp else {
                     throw TrackingReplayError.invalid("Draw one to three boxes before starting live tracking.")
                 }
                 objectCount = boxes.count
-                let prepared = try prepare(firstFrame)
-                initial = try seedLabels(boxes: boxes, image: prepared.refiner, encoder: encoder, decoder: decoder)
-                let reference = try model("DeAOTTReference")
-                let result = try infer(reference, ["image": prepared.tracker, "one_hot": oneHot(initial)])
-                let current = try ["key", "value", "id_value"].map { values(try output(result, $0)) }
-                short = spatialMemory(current)
-                let tokens = values(try output(infer(appearance, ["image": prepared.dino]), "patch_tokens"))
-                let gridLabels = labelsOnGrid(initial)
-                banks = try (0...objectCount).map { object in
-                    let cells = gridLabels.indices.filter { Int(gridLabels[$0]) == object }
-                    guard !cells.isEmpty else {
-                        throw TrackingReplayError.invalid("Object \(object) has no tracker cells. Draw larger, distinct boxes.")
+                let prepared = try measured("framePreprocessing", &seedTimes) { try prepare(firstFrame, refine: true) }
+                guard let refinement = prepared.refinement else {
+                    throw TrackingReplayError.invalid("Missing first-frame refiner input.")
+                }
+                initial = try measured("refinerBoxMasks", &seedTimes) {
+                    try seedLabels(boxes: boxes, image: refinement.image, encoder: encoder, decoder: decoder)
+                }
+                let mask = try measured("trackerMaskPreparation", &seedTimes) { try oneHot(initial) }
+                let result = try measured("trackerReferencePrediction", &seedTimes) {
+                    try infer(reference, ["image": prepared.tracker, "one_hot": mask])
+                }
+                let memory = try measured("trackerMemorySetup", &seedTimes) {
+                    try referenceMemory(result, labels: initial, objectCount: objectCount)
+                }
+                short = memory.0
+                let tokens = try measured("dinoPrediction", &seedTimes) {
+                    values(try output(infer(appearance, ["image": refinement.dino]), "patch_tokens"))
+                }
+                banks = measured("dinoDescriptorPooling", &seedTimes) {
+                    (0...objectCount).map { object in
+                        [Entry(frame: 0, descriptor: descriptor(initial.map { Int($0) == object }, tokens),
+                               features: memory.1[object])]
                     }
-                    return [Entry(frame: 0, descriptor: descriptor(initial.map { Int($0) == object }, tokens),
-                                  features: sliceMemory(current, cells))]
                 }
             } else {
-                objectCount = 3
-                initial = Array(try data("labels.bin"))
-                short = try names.map { try floats("short_\($0).bin") }
-                let firstTokens = try tokens(appearance, 0)
-                banks = try (0...objectCount).map { object in
-                    [Entry(frame: 0, descriptor: descriptor(initial.map { Int($0) == object }, firstTokens),
-                           features: try names.map { try floats("seed_\(object)_\($0).bin") })]
+                objectCount = fixture.objectCount ?? 3
+                let seed = try measured("trackerSeedRead", &seedTimes) {
+                    (Array(try data("labels.bin")), try names.map { try floats("short_\($0).bin") },
+                     try (0...objectCount).map { object in
+                         try names.map { try floats("seed_\(object)_\($0).bin") }
+                     })
+                }
+                initial = seed.0
+                short = seed.1
+                let dinoInput = try measured("dinoInputRead", &seedTimes) {
+                    try array(floats("dino_0.bin"), [1, 3, fixture.dinoRows * 14, fixture.dinoCols * 14])
+                }
+                let tokens = try measured("dinoPrediction", &seedTimes) {
+                    values(try output(infer(appearance, ["image": dinoInput]), "patch_tokens"))
+                }
+                banks = measured("dinoDescriptorPooling", &seedTimes) {
+                    (0...objectCount).map { object in
+                        [Entry(frame: 0, descriptor: descriptor(initial.map { Int($0) == object }, tokens),
+                               features: seed.2[object])]
+                    }
                 }
             }
             var recent = [short]
             let initializationMS = 1000 * (ProcessInfo.processInfo.systemUptime - started)
+            if !warmingUp {
+                await onInitialization?(TrackingInitialization(modelLoadMs: loadTimes, seedStageMs: seedTimes,
+                                                                totalSeedMs: initializationMS))
+            }
             let preview = fixture.clip == TrackingFixture.demo.clip
             if !warmingUp { await onFrame(0, try firstFrame ?? (preview ? data("rgb_0.bin") : Data()), initial) }
             var times: [Double] = []
             var index = 1
-            while nextFrame != nil || index < count {
+            var schedule = RefinementSchedule(cadence: cadence)
+            let limit = nextFrame == nil ? count - 1 : (liveBenchmarkLimit ?? Int.max)
+            while index <= limit {
                 try Task.checkCancellation()
                 let frame: Data
-                let image, refinerImage, dinoImage: MLMultiArray
+                let plan = schedule.step(index)
+                var stageTiming = ModelStepTiming(enabled: !warmingUp && onStageTiming != nil)
+                let start: TimeInterval
+                let image: MLMultiArray
+                let refinement: (image: MLMultiArray, dino: MLMultiArray)?
                 if let nextFrame {
                     guard let next = await nextFrame() else { break }
                     try Task.checkCancellation()
                     frame = next
-                    (image, refinerImage, dinoImage) = try prepare(next)
+                    start = ProcessInfo.processInfo.systemUptime
+                    let prepared = try stageTiming.measure("swiftFramePreprocessing") {
+                        try prepare(next, refine: plan.refine)
+                    }
+                    image = prepared.tracker
+                    refinement = prepared.refinement
                 } else {
                     frame = !warmingUp && preview ? try data("rgb_\(index).bin") : Data()
                     image = try array(floats("tracker_\(index).bin"), [1, 3, fixture.trackerHeight, fixture.trackerWidth])
-                    refinerImage = try array(floats("refiner_\(index).bin"), [1, 3, 512, 512])
-                    dinoImage = try array(floats("dino_\(index).bin"), [1, 3, fixture.dinoRows * 14, fixture.dinoCols * 14])
+                    if plan.refine {
+                        refinement = (
+                            try array(floats("refiner_\(index).bin"), [1, 3, 512, 512]),
+                            try array(floats("dino_\(index).bin"), [1, 3, fixture.dinoRows * 14, fixture.dinoCols * 14])
+                        )
+                    } else { refinement = nil }
+                    start = ProcessInfo.processInfo.systemUptime
                 }
-                let start = ProcessInfo.processInfo.systemUptime
-                var inputs = ["image": image]
-                for (channel, name) in ["k", "v", "id_v"].enumerated() {
-                    let long = banks.flatMap { $0.flatMap { $0.features[channel] } }
-                    inputs["long_" + name] = try array(long, [long.count / channels[channel], 1, channels[channel]])
-                    inputs["short_" + name] = try array(short[channel], [1, channels[channel], fixture.gridHeight, fixture.gridWidth])
+                let inputs = try stageTiming.measure("swiftTrackerInputPacking") {
+                    var inputs = ["image": image]
+                    for (channel, name) in ["k", "v", "id_v"].enumerated() {
+                        let long = banks.flatMap { $0.flatMap { $0.features[channel] } }
+                        inputs["long_" + name] = try array(long, [long.count / channels[channel], 1, channels[channel]])
+                        inputs["short_" + name] = try array(short[channel], [1, channels[channel], fixture.gridHeight, fixture.gridWidth])
+                    }
+                    return inputs
                 }
-                let prediction = try infer(tracker, inputs)
-                let logits = try output(prediction, "mask_logits")
-                let raw = values(logits)
-                let logitHeight = logits.shape[2].intValue, logitWidth = logits.shape[3].intValue
-                let scores = (0...objectCount).map { object in
-                    resize(raw, from: (logitHeight, logitWidth), to: (fixture.height, fixture.width),
-                           offset: object * logitHeight * logitWidth, aligned: true)
-                }
-                let coarse = (0..<pixels).map { pixel -> UInt8 in
-                    var winner = 0
-                    for object in 1...objectCount where scores[object][pixel] > scores[winner][pixel] { winner = object }
-                    return UInt8(winner)
+                let prediction = try stageTiming.measure("trackerStep") { try infer(tracker, inputs) }
+                let (scores, coarse) = try stageTiming.measure("swiftCoarseMaskProcessing") {
+                    let logits = try output(prediction, "mask_logits")
+                    let raw = values(logits)
+                    let logitHeight = logits.shape[2].intValue, logitWidth = logits.shape[3].intValue
+                    let scores = (0...objectCount).map { object in
+                        resize(raw, from: (logitHeight, logitWidth), to: (fixture.height, fixture.width),
+                               offset: object * logitHeight * logitWidth, aligned: true)
+                    }
+                    let coarse = (0..<pixels).map { pixel -> UInt8 in
+                        var winner = 0
+                        for object in 1...objectCount where scores[object][pixel] > scores[winner][pixel] { winner = object }
+                        return UInt8(winner)
+                    }
+                    return (scores, coarse)
                 }
 
-                let dinoOutput = try infer(appearance, ["image": dinoImage])
-                let features = values(try output(dinoOutput, "patch_tokens"))
-                let labels = try refine(coarse, scores, features, refinerImage, encoder, decoder)
-                let inputLabels = nearest(labels, (fixture.height, fixture.width), (fixture.trackerHeight, fixture.trackerWidth))
-                let written = try infer(writer, ["one_hot": oneHot(inputLabels, alreadyResized: true)])
-                let current = [try output(prediction, "current_k"), try output(prediction, "current_v"),
-                               try output(written, "id_v")].map(values)
-                recent.append(spatialMemory(current))
-                if recent.count > 2 { recent.removeFirst() }
-                short = recent[0]
+                let features: [Float]?
+                let labels: [UInt8]
+                if let refinement {
+                    let dinoOutput = try stageTiming.measure("dino") {
+                        try infer(appearance, ["image": refinement.dino])
+                    }
+                    let tokens = try stageTiming.measure("swiftDinoFeatureRead") {
+                        values(try output(dinoOutput, "patch_tokens"))
+                    }
+                    features = tokens
+                    let refineStart = stageTiming.enabled ? ProcessInfo.processInfo.systemUptime : 0
+                    labels = try refine(coarse, scores, tokens, refinement.image, encoder, decoder, timing: &stageTiming)
+                    if stageTiming.enabled {
+                        let total = 1000 * (ProcessInfo.processInfo.systemUptime - refineStart)
+                        let modelTime = (stageTiming.milliseconds["refinerEncoder"] ?? 0)
+                            + (stageTiming.milliseconds["refinerDecoder"] ?? 0)
+                        stageTiming.record("swiftRefinementMaskProcessing", milliseconds: max(0, total - modelTime))
+                    }
+                } else {
+                    features = nil
+                    labels = coarse
+                }
+                let (inputLabels, maskInput) = try stageTiming.measure("swiftMemoryMaskPacking") {
+                    let resized = nearest(labels, (fixture.height, fixture.width),
+                                          (fixture.trackerHeight, fixture.trackerWidth))
+                    return (resized, try oneHot(resized, alreadyResized: true))
+                }
+                let written = try stageTiming.measure("trackerMemoryWrite") {
+                    try infer(writer, ["one_hot": maskInput])
+                }
+                let current = try stageTiming.measure("swiftShortTermMemory") {
+                    let current = [try output(prediction, "current_k"), try output(prediction, "current_v"),
+                                       try output(written, "id_v")].map(values)
+                    recent.append(spatialMemory(current))
+                    if recent.count > 2 { recent.removeFirst() }
+                    short = recent[0]
+                    return current
+                }
 
-                if index.isMultiple(of: 30) {
-                    let gridLabels = nearest(inputLabels, (fixture.trackerHeight, fixture.trackerWidth), (fixture.gridHeight, fixture.gridWidth))
-                    for object in 0...objectCount {
-                        let cells = gridLabels.indices.filter { Int(gridLabels[$0]) == object }
-                        guard !cells.isEmpty, let vector = descriptor(labels.map({ Int($0) == object }), features) else {
-                            continue
+                if plan.writeMemory, let features {
+                    stageTiming.measure("swiftLongTermMemory") {
+                        let gridLabels = nearest(inputLabels, (fixture.trackerHeight, fixture.trackerWidth), (fixture.gridHeight, fixture.gridWidth))
+                        for object in 0...objectCount {
+                            let cells = gridLabels.indices.filter { Int(gridLabels[$0]) == object }
+                            guard !cells.isEmpty, let vector = descriptor(labels.map({ Int($0) == object }), features) else {
+                                continue
+                            }
+                            let entry = Entry(frame: index, descriptor: vector, features: sliceMemory(current, cells))
+                            update(&banks[object], entry: entry, vector: vector)
                         }
-                        let entry = Entry(frame: index, descriptor: vector, features: sliceMemory(current, cells))
-                        update(&banks[object], entry: entry, vector: vector)
                     }
                 }
-                if nextFrame == nil { times.append(1000 * (ProcessInfo.processInfo.systemUptime - start)) }
+                if nextFrame == nil || liveBenchmarkLimit != nil || stageTiming.enabled {
+                    let elapsed = 1000 * (ProcessInfo.processInfo.systemUptime - start)
+                    if nextFrame == nil || liveBenchmarkLimit != nil { times.append(elapsed) }
+                    if stageTiming.enabled {
+                        var stages = stageTiming.milliseconds
+                        stages["otherTrackingWork"] = max(0, elapsed - stages.values.reduce(0, +))
+                        await onStageTiming?(TrackingFrameProfile(
+                            index: index, milliseconds: stages,
+                            longTermTokens: inputs["long_k"]?.shape[0].intValue ?? 0,
+                            longTermWriteScheduled: plan.writeMemory
+                        ))
+                    }
+                }
                 if !warmingUp { await onFrame(index, frame, labels) }
                 index += 1
             }
@@ -261,7 +482,8 @@ nonisolated struct TrackingReplay: Sendable {
         return try array(encoded, [1, 11, fixture.trackerHeight, fixture.trackerWidth])
     }
 
-    private func prepare(_ rgb: Data) throws -> (tracker: MLMultiArray, refiner: MLMultiArray, dino: MLMultiArray) {
+    private func prepare(_ rgb: Data, refine: Bool) throws
+        -> (tracker: MLMultiArray, refinement: (image: MLMultiArray, dino: MLMultiArray)?) {
         guard rgb.count == pixels * 3 else { throw TrackingReplayError.invalid("Unexpected camera frame size.") }
         let bytes = [UInt8](rgb)
         let means: [Float] = [0.485, 0.456, 0.406], deviations: [Float] = [0.229, 0.224, 0.225]
@@ -280,9 +502,10 @@ nonisolated struct TrackingReplay: Sendable {
             }
             return try array(values, [1, 3, pad ? 512 : height, width])
         }
-        return (try input(height: fixture.trackerHeight, width: fixture.trackerWidth),
-                try input(height: 288, width: 512, pad: true),
-                try input(height: fixture.dinoRows * 14, width: fixture.dinoCols * 14))
+        let tracker = try input(height: fixture.trackerHeight, width: fixture.trackerWidth)
+        guard refine else { return (tracker, nil) }
+        return (tracker, (try input(height: 288, width: 512, pad: true),
+                          try input(height: fixture.dinoRows * 14, width: fixture.dinoCols * 14)))
     }
 
     private func seedLabels(boxes: [CGRect], image: MLMultiArray, encoder: MLModel, decoder: MLModel) throws -> [UInt8] {
@@ -290,7 +513,9 @@ nonisolated struct TrackingReplay: Sendable {
             [box.minX * CGFloat(fixture.refinerWidth), box.minY * CGFloat(fixture.refinerHeight),
              box.maxX * CGFloat(fixture.refinerWidth), box.maxY * CGFloat(fixture.refinerHeight)].map(Float.init)
         }
-        let result = try proposals(prompts, count: boxes.count, image: image, encoder: encoder, decoder: decoder)
+        var timing = ModelStepTiming(enabled: false)
+        let result = try proposals(prompts, count: boxes.count, image: image, encoder: encoder,
+                                   decoder: decoder, timing: &timing)
         let logits = values(try output(result, "mask_logits"))
         let scores = values(try output(result, "iou_scores"))
         var labels = [UInt8](repeating: 0, count: pixels)
@@ -303,11 +528,15 @@ nonisolated struct TrackingReplay: Sendable {
     }
 
     private func proposals(_ boxes: [Float], count: Int, image: MLMultiArray, encoder: MLModel,
-                           decoder: MLModel) throws -> MLFeatureProvider {
+                           decoder: MLModel, timing: inout ModelStepTiming) throws -> MLFeatureProvider {
         let lastBox = Array(boxes.suffix(4))
         let padded = boxes + Array(repeating: lastBox, count: 3 - count).flatMap { $0 }
-        let encoded = try output(infer(encoder, ["image": image]), "image_embedding")
-        return try infer(decoder, ["image_embedding": encoded, "boxes": array(padded, [3, 4])])
+        let prediction = try timing.measure("refinerEncoder") { try infer(encoder, ["image": image]) }
+        let embedding = try output(prediction, "image_embedding")
+        let boxes = try array(padded, [3, 4])
+        return try timing.measure("refinerDecoder") {
+            try infer(decoder, ["image_embedding": embedding, "boxes": boxes])
+        }
     }
 
     private func proposalMask(_ logits: [Float], slot: Int, candidate: Int) -> [Bool] {
@@ -317,13 +546,9 @@ nonisolated struct TrackingReplay: Sendable {
                       to: (fixture.height, fixture.width), offset: 0, aligned: false).map { $0 > 0 }
     }
 
-    private func tokens(_ model: MLModel, _ index: Int) throws -> [Float] {
-        let input = try array(floats("dino_\(index).bin"), [1, 3, fixture.dinoRows * 14, fixture.dinoCols * 14])
-        return values(try output(infer(model, ["image": input]), "patch_tokens"))
-    }
-
     private func refine(_ coarse: [UInt8], _ scores: [[Float]], _ tokens: [Float],
-                        _ image: MLMultiArray, _ encoder: MLModel, _ decoder: MLModel) throws -> [UInt8] {
+                        _ image: MLMultiArray, _ encoder: MLModel, _ decoder: MLModel,
+                        timing: inout ModelStepTiming) throws -> [UInt8] {
         let objects = (1..<4).filter { coarse.contains(UInt8($0)) }
         guard !objects.isEmpty else { return coarse }
         var masks = objects.map { id in coarse.map { Int($0) == id } }
@@ -339,7 +564,8 @@ nonisolated struct TrackingReplay: Sendable {
             return [Float(x0) * xScale, Float(y0) * yScale,
                     Float(x1) * xScale, Float(y1) * yScale]
         }
-        let decoded = try proposals(boxes, count: objects.count, image: image, encoder: encoder, decoder: decoder)
+        let decoded = try proposals(boxes, count: objects.count, image: image, encoder: encoder,
+                                    decoder: decoder, timing: &timing)
         let proposals = values(try output(decoded, "mask_logits"))
         for slot in objects.indices {
             guard let reference = descriptor(masks[slot], tokens) else { continue }

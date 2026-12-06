@@ -1,13 +1,32 @@
 import AVFoundation
 import CoreImage
 import SwiftUI
+import UIKit
+
+private nonisolated struct TrackingCameraFrame: Sendable {
+    let rgb: Data
+    let content: CGRect
+
+    func displayImage(labels: [UInt8] = []) -> CGImage? {
+        TrackingDemoView.overlay(rgb: rgb, labels: labels)?.cropping(to: content)
+    }
+
+    func modelBox(_ box: CGRect) -> CGRect {
+        let width = CGFloat(TrackingFixture.demo.width)
+        let height = CGFloat(TrackingFixture.demo.height)
+        return CGRect(x: (content.minX + box.minX * content.width) / width,
+                      y: (content.minY + box.minY * content.height) / height,
+                      width: box.width * content.width / width,
+                      height: box.height * content.height / height)
+    }
+}
 
 private nonisolated final class TrackingCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     private let session = AVCaptureSession()
     private let queue = DispatchQueue(label: "tinyml.tracking.camera")
     private let lock = NSLock()
     private let context = CIContext()
-    private var latest: Data?
+    private var latest: TrackingCameraFrame?
     private var configured = false
     private var rotation: AVCaptureDevice.RotationCoordinator?
 
@@ -61,11 +80,11 @@ private nonisolated final class TrackingCamera: NSObject, AVCaptureVideoDataOutp
         }
     }
 
-    func previewFrame() -> Data? { lock.withLock { latest } }
+    func previewFrame() -> TrackingCameraFrame? { lock.withLock { latest } }
 
-    func next() async -> Data? {
+    func next() async -> TrackingCameraFrame? {
         while !Task.isCancelled {
-            if let frame = lock.withLock({ () -> Data? in
+            if let frame = lock.withLock({ () -> TrackingCameraFrame? in
                 defer { latest = nil }
                 return latest
             }) { return frame }
@@ -114,22 +133,35 @@ private nonisolated final class TrackingCamera: NSObject, AVCaptureVideoDataOutp
                 for channel in 0..<3 { target[pixel * 3 + channel] = rgba[pixel * 4 + channel] }
             }
         }
-        lock.withLock { latest = rgb }
+        // CI uses a lower-left origin and the display bitmap uses a top-left origin.
+        let extent = centered.extent
+        let content = CGRect(x: extent.minX, y: canvas.height - extent.maxY,
+                             width: extent.width, height: extent.height).integral.intersection(canvas)
+        lock.withLock { latest = TrackingCameraFrame(rgb: rgb, content: content) }
     }
 }
 
 struct LiveTrackingView: View {
+    let cadence: RefinementCadence
+    let compute: TrackingCompute
     @Environment(\.scenePhase) private var scenePhase
     @State private var camera = TrackingCamera()
     @State private var task: Task<Void, Never>?
     @State private var previewTask: Task<Void, Never>?
-    @State private var latest: Data?
+    @State private var latest: TrackingCameraFrame?
     @State private var image: CGImage?
-    @State private var frozen: Data?
+    @State private var frozen: TrackingCameraFrame?
     @State private var box: CGRect?
     @State private var saved: [CGRect] = []
     @State private var tracking = false
     @State private var initializing = false
+    @State private var benchmarking = false
+    @State private var finishRequested = false
+    @State private var benchmarkFrame = 0
+    @State private var report: URL?
+    @State private var benchmarkMean: Double?
+    private let benchmarkLimit = TrackingFixture.demo.frameCount - 1
+    @State private var initializationSummary: String?
     @State private var error: String?
 
     var body: some View {
@@ -138,6 +170,7 @@ struct LiveTrackingView: View {
                 PhotoCanvas(image: UIImage(cgImage: image), mask: nil, box: $box, savedBoxes: saved, selectionChanged: {})
             } else if let image {
                 Image(decorative: image, scale: 1).resizable().scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ContentUnavailableView("Live camera", systemImage: "video",
                                        description: Text("Waiting for the rear camera."))
@@ -145,6 +178,12 @@ struct LiveTrackingView: View {
             if initializing {
                 ProgressView("Initializing tracker…")
                 Button("Cancel", action: preview)
+            } else if tracking && benchmarking {
+                ProgressView(value: Double(benchmarkFrame), total: Double(benchmarkLimit)) {
+                    Text("Benchmarking \(benchmarkFrame)/\(benchmarkLimit) frames")
+                }
+                Button("Finish & export") { finishRequested = true }
+                    .disabled(finishRequested || benchmarkFrame == 0)
             } else if tracking {
                 Button("Select objects again") { freeze() }
                     .disabled(latest == nil)
@@ -154,13 +193,27 @@ struct LiveTrackingView: View {
                     Button("Add box (\(saved.count)/3)") {
                         if let box { saved.append(box); self.box = nil }
                     }.disabled(box == nil || saved.count >= 3)
-                    Button("Start tracking", action: begin)
+                    Button("Start tracking") { begin() }
                         .disabled(saved.isEmpty && box == nil)
                 }
+                Button("Benchmark live", systemImage: "stopwatch") { begin(benchmark: true) }
+                    .disabled(saved.isEmpty && box == nil)
                 Button("Clear boxes") { saved = []; box = nil }
                 Button("Back to camera", action: preview)
             } else {
                 Button("Freeze frame and draw boxes", action: freeze).disabled(latest == nil)
+            }
+            if let report {
+                ShareLink(item: BenchmarkReportFile(url: report),
+                          preview: SharePreview("Live benchmark", image: Image(systemName: "doc.text"))) {
+                    Label("Export results JSON", systemImage: "square.and.arrow.up")
+                }
+            }
+            if let benchmarkMean {
+                Text(String(format: "%.0f ms per processed frame", benchmarkMean)).monospacedDigit()
+            }
+            if let initializationSummary {
+                Text(initializationSummary).font(.footnote).monospacedDigit()
             }
             if let error { Text(error).foregroundStyle(.red) }
         }
@@ -180,6 +233,7 @@ struct LiveTrackingView: View {
         previewTask?.cancel()
         previewTask = nil
         initializing = false
+        initializationSummary = nil
         frozen = nil
         camera.stop()
         latest = nil
@@ -190,6 +244,7 @@ struct LiveTrackingView: View {
         previewTask?.cancel()
         previewTask = nil
         initializing = false
+        initializationSummary = nil
         frozen = nil
         box = nil
         saved = []
@@ -200,10 +255,10 @@ struct LiveTrackingView: View {
         task = Task {
             do {
                 try await camera.start()
-                while let rgb = await camera.next() {
+                while let frame = await camera.next() {
                     try Task.checkCancellation()
-                    latest = rgb
-                    image = TrackingDemoView.overlay(rgb: rgb, labels: [])
+                    latest = frame
+                    image = frame.displayImage()
                     try await Task.sleep(for: .milliseconds(80))
                 }
             } catch is CancellationError {
@@ -215,46 +270,112 @@ struct LiveTrackingView: View {
         guard let latest else { return }
         task?.cancel()
         frozen = latest
-        image = TrackingDemoView.overlay(rgb: latest, labels: [])
+        image = latest.displayImage()
         tracking = false
         box = nil
         saved = []
         error = nil
     }
 
-    private func begin() {
+    private func begin(benchmark: Bool = false) {
         guard let frozen, let resources = Bundle.main.resourceURL else { return }
         let boxes = saved + (saved.count < 3 ? box.map { [$0] } ?? [] : [])
         guard !boxes.isEmpty else { return }
         tracking = true
         initializing = true
+        benchmarking = benchmark
+        finishRequested = false
+        benchmarkFrame = 0
+        report = nil
+        benchmarkMean = nil
+        let startedAt = Date()
+        let os = UIDevice.current.systemVersion
+        let device = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? TrackingDemoView.hardware()
+        initializationSummary = nil
         error = nil
         let camera = self.camera
         previewTask = Task {
             while !Task.isCancelled && initializing {
-                if let rgb = camera.previewFrame() {
-                    latest = rgb
-                    image = TrackingDemoView.overlay(rgb: rgb, labels: [])
+                if let frame = camera.previewFrame() {
+                    latest = frame
+                    image = frame.displayImage()
                 }
                 try? await Task.sleep(for: .milliseconds(80))
             }
         }
         task = Task.detached(priority: .userInitiated) {
             do {
-                _ = try await TrackingReplay(resources: resources).run(
-                    firstFrame: frozen, boxes: boxes, nextFrame: { await camera.next() }
-                ) { index, rgb, labels in
+                var trackedFrame = frozen
+                var initializationProfile: TrackingInitialization?
+                var frameStages: [TrackingFrameProfile] = []
+                let onStageTiming: ((TrackingFrameProfile) async -> Void)? = benchmark
+                    ? { frameStages.append($0) } : nil
+                let (initialization, times) = try await TrackingReplay(resources: resources, compute: compute).run(
+                    cadence: cadence, firstFrame: frozen.rgb, boxes: boxes.map { frozen.modelBox($0) },
+                    nextFrame: {
+                        if benchmark, await MainActor.run(body: { finishRequested }) { return nil }
+                        guard let frame = await camera.next() else { return nil }
+                        trackedFrame = frame
+                        return frame.rgb
+                    },
+                    liveBenchmarkLimit: benchmark ? benchmarkLimit : nil,
+                    onInitialization: { profile in
+                        guard !Task.isCancelled else { return }
+                        initializationProfile = profile
+                        let stages = profile.seedStageMs
+                        let dino = (stages["dinoPrediction"] ?? 0) + (stages["dinoDescriptorPooling"] ?? 0)
+                        let tracker = (stages["trackerReferencePrediction"] ?? 0)
+                            + (stages["trackerMaskPreparation"] ?? 0) + (stages["trackerMemorySetup"] ?? 0)
+                        let text = String(format: "Init %.0f ms · Tracker %.0f ms · DINO %.0f ms",
+                                          profile.totalSeedMs, tracker, dino)
+                        await MainActor.run { initializationSummary = text }
+                    },
+                    onStageTiming: onStageTiming
+                ) { index, _, labels in
                     // Frame zero is the frozen prompt. Keep showing the live
                     // preview until an actual camera frame is tracked.
                     guard index > 0, !Task.isCancelled else { return }
-                    let overlay = TrackingDemoView.overlay(rgb: rgb, labels: labels)
+                    let displayFrame = trackedFrame
+                    let overlay = displayFrame.displayImage(labels: labels)
                     await MainActor.run {
                         guard !Task.isCancelled else { return }
                         initializing = false
                         previewTask?.cancel()
                         previewTask = nil
-                        latest = rgb
+                        if benchmark { benchmarkFrame = index }
+                        latest = displayFrame
                         image = overlay
+                    }
+                }
+                if benchmark {
+                    try Task.checkCancellation()
+                    var values: [String: Any] = [
+                        "mode": "live", "configuration": "deaott__efficientvit_sam_l0",
+                        "device": device, "iOS": os, "precision": "FP32", "computeUnits": compute.rawValue,
+                        "buildConfiguration": TrackingBenchmarkReport.buildConfiguration,
+                        "width": TrackingFixture.demo.width, "height": TrackingFixture.demo.height,
+                        "objects": boxes.count, "warmupSteps": 0,
+                        "refinementInterval": cadence.rawValue, "skippedFramePolicy": "tracker_only",
+                        "seedInitializationMs": initialization, "framePreprocessingTimed": true,
+                        "cameraCaptureTimed": false, "overlayRenderingTimed": false,
+                        "referenceSeedComputedOnDevice": true
+                    ]
+                    let timing = TrackingBenchmarkReport.timing(times)
+                    values.merge(timing) { _, measured in measured }
+                    if let profile = initializationProfile {
+                        values["initialization"] = [
+                            "modelLoadMs": profile.modelLoadMs, "seedStageMs": profile.seedStageMs,
+                            "totalSeedMs": profile.totalSeedMs, "seedWasWarmedUp": false
+                        ] as [String: Any]
+                    }
+                    values["trackingStageTiming"] = TrackingBenchmarkReport.stageTiming(frameStages)
+                    let url = try TrackingBenchmarkReport.write(values, prefix: "live", startedAt: startedAt)
+                    let mean = timing["meanMs"] as? Double
+                    await MainActor.run {
+                        guard !Task.isCancelled else { return }
+                        self.preview()
+                        report = url
+                        benchmarkMean = mean
                     }
                 }
             } catch is CancellationError {
@@ -266,7 +387,7 @@ struct LiveTrackingView: View {
                     previewTask?.cancel()
                     previewTask = nil
                     tracking = false
-                    image = TrackingDemoView.overlay(rgb: frozen, labels: [])
+                    image = frozen.displayImage()
                     error = failure.localizedDescription
                 }
             }

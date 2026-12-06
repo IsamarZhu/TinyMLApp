@@ -1,0 +1,2034 @@
+{
+  "buildConfiguration" : "Release",
+  "clip" : "1001_3iEIq5HBY1s",
+  "computeUnits" : "CPU + GPU",
+  "configuration" : "deaott__efficientvit_sam_l0",
+  "device" : "iPhone14,2",
+  "framePreprocessingTimed" : false,
+  "height" : 360,
+  "initialization" : {
+    "modelLoadMs" : {
+      "dino" : 744.41712500993162,
+      "refinerDecoder" : 398.54924997780472,
+      "refinerEncoder" : 1846.7341250507161,
+      "trackerMemoryWrite" : 115.12974998913705,
+      "trackerStep" : 1962.7367083448917
+    },
+    "seedStageMs" : {
+      "dinoDescriptorPooling" : 3.4420416923239827,
+      "dinoInputRead" : 1.1767917312681675,
+      "dinoPrediction" : 145.88037494104356,
+      "trackerSeedRead" : 10.430458351038396
+    },
+    "seedWasWarmedUp" : false,
+    "totalSeedMs" : 160.94700002577156
+  },
+  "iOS" : "18.6.2",
+  "meanMs" : 320.99205018179913,
+  "medianMs" : 304.74343750393018,
+  "mode" : "demo",
+  "objects" : 3,
+  "p90Ms" : 327.91708328295499,
+  "parity" : {
+    "comparison" : "PyTorch label maps",
+    "evaluatedFrames" : 44,
+    "meanObjectIoU" : 0.99988454427988216,
+    "minObjectIoU" : 0.98624667258207632,
+    "objectFramePairs" : 132,
+    "perFrame" : [
+      {
+        "differingPixels" : 2,
+        "frameIndex" : 1,
+        "objects" : [
+          {
+            "intersection" : 10811,
+            "iou" : 0.99990751017388091,
+            "objectID" : 1,
+            "union" : 10812
+          },
+          {
+            "intersection" : 2165,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2165
+          },
+          {
+            "intersection" : 2041,
+            "iou" : 0.99951028403525954,
+            "objectID" : 3,
+            "union" : 2042
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 2,
+        "objects" : [
+          {
+            "intersection" : 11543,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 11543
+          },
+          {
+            "intersection" : 2256,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2256
+          },
+          {
+            "intersection" : 2582,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2582
+          }
+        ]
+      },
+      {
+        "differingPixels" : 31,
+        "frameIndex" : 3,
+        "objects" : [
+          {
+            "intersection" : 11566,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 11566
+          },
+          {
+            "intersection" : 2223,
+            "iou" : 0.98624667258207632,
+            "objectID" : 2,
+            "union" : 2254
+          },
+          {
+            "intersection" : 2552,
+            "iou" : 0.9996083039561301,
+            "objectID" : 3,
+            "union" : 2553
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 4,
+        "objects" : [
+          {
+            "intersection" : 11872,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 11872
+          },
+          {
+            "intersection" : 2302,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2302
+          },
+          {
+            "intersection" : 2279,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2279
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 5,
+        "objects" : [
+          {
+            "intersection" : 11894,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 11894
+          },
+          {
+            "intersection" : 2328,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2328
+          },
+          {
+            "intersection" : 2034,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2034
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 6,
+        "objects" : [
+          {
+            "intersection" : 12219,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12219
+          },
+          {
+            "intersection" : 2378,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2378
+          },
+          {
+            "intersection" : 2537,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2537
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 7,
+        "objects" : [
+          {
+            "intersection" : 12309,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12309
+          },
+          {
+            "intersection" : 2375,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2375
+          },
+          {
+            "intersection" : 2587,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2587
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 8,
+        "objects" : [
+          {
+            "intersection" : 12777,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12777
+          },
+          {
+            "intersection" : 2362,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2362
+          },
+          {
+            "intersection" : 2667,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2667
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 9,
+        "objects" : [
+          {
+            "intersection" : 12843,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12843
+          },
+          {
+            "intersection" : 2382,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2382
+          },
+          {
+            "intersection" : 2716,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2716
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 10,
+        "objects" : [
+          {
+            "intersection" : 12624,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12624
+          },
+          {
+            "intersection" : 2518,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2518
+          },
+          {
+            "intersection" : 2371,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2371
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 11,
+        "objects" : [
+          {
+            "intersection" : 12779,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12779
+          },
+          {
+            "intersection" : 2424,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2424
+          },
+          {
+            "intersection" : 2277,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2277
+          }
+        ]
+      },
+      {
+        "differingPixels" : 1,
+        "frameIndex" : 12,
+        "objects" : [
+          {
+            "intersection" : 12583,
+            "iou" : 0.9999205340114431,
+            "objectID" : 1,
+            "union" : 12584
+          },
+          {
+            "intersection" : 2533,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2533
+          },
+          {
+            "intersection" : 2358,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2358
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 13,
+        "objects" : [
+          {
+            "intersection" : 12319,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12319
+          },
+          {
+            "intersection" : 2574,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2574
+          },
+          {
+            "intersection" : 1905,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1905
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 14,
+        "objects" : [
+          {
+            "intersection" : 12301,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12301
+          },
+          {
+            "intersection" : 2570,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2570
+          },
+          {
+            "intersection" : 2283,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2283
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 15,
+        "objects" : [
+          {
+            "intersection" : 12326,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12326
+          },
+          {
+            "intersection" : 2663,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2663
+          },
+          {
+            "intersection" : 2465,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2465
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 16,
+        "objects" : [
+          {
+            "intersection" : 12048,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12048
+          },
+          {
+            "intersection" : 2738,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2738
+          },
+          {
+            "intersection" : 2895,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2895
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 17,
+        "objects" : [
+          {
+            "intersection" : 12644,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12644
+          },
+          {
+            "intersection" : 2915,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2915
+          },
+          {
+            "intersection" : 2150,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2150
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 18,
+        "objects" : [
+          {
+            "intersection" : 12894,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 12894
+          },
+          {
+            "intersection" : 2994,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 2994
+          },
+          {
+            "intersection" : 2473,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2473
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 19,
+        "objects" : [
+          {
+            "intersection" : 13564,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13564
+          },
+          {
+            "intersection" : 3183,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 3183
+          },
+          {
+            "intersection" : 2248,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2248
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 20,
+        "objects" : [
+          {
+            "intersection" : 13610,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13610
+          },
+          {
+            "intersection" : 3369,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 3369
+          },
+          {
+            "intersection" : 2630,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2630
+          }
+        ]
+      },
+      {
+        "differingPixels" : 2,
+        "frameIndex" : 21,
+        "objects" : [
+          {
+            "intersection" : 15052,
+            "iou" : 0.99986714494486517,
+            "objectID" : 1,
+            "union" : 15054
+          },
+          {
+            "intersection" : 3600,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 3600
+          },
+          {
+            "intersection" : 2246,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2246
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 22,
+        "objects" : [
+          {
+            "intersection" : 14546,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14546
+          },
+          {
+            "intersection" : 3570,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 3570
+          },
+          {
+            "intersection" : 2502,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2502
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 23,
+        "objects" : [
+          {
+            "intersection" : 14405,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14405
+          },
+          {
+            "intersection" : 4029,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4029
+          },
+          {
+            "intersection" : 2253,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2253
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 24,
+        "objects" : [
+          {
+            "intersection" : 14721,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14721
+          },
+          {
+            "intersection" : 4055,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4055
+          },
+          {
+            "intersection" : 1818,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1818
+          }
+        ]
+      },
+      {
+        "differingPixels" : 2,
+        "frameIndex" : 25,
+        "objects" : [
+          {
+            "intersection" : 14322,
+            "iou" : 0.99993018222439434,
+            "objectID" : 1,
+            "union" : 14323
+          },
+          {
+            "intersection" : 4332,
+            "iou" : 0.99976921301638588,
+            "objectID" : 2,
+            "union" : 4333
+          },
+          {
+            "intersection" : 2115,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 2115
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 26,
+        "objects" : [
+          {
+            "intersection" : 13524,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13524
+          },
+          {
+            "intersection" : 4642,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4642
+          },
+          {
+            "intersection" : 1933,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1933
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 27,
+        "objects" : [
+          {
+            "intersection" : 13647,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13647
+          },
+          {
+            "intersection" : 4669,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4669
+          },
+          {
+            "intersection" : 1739,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1739
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 28,
+        "objects" : [
+          {
+            "intersection" : 13768,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 13768
+          },
+          {
+            "intersection" : 4711,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4711
+          },
+          {
+            "intersection" : 1846,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1846
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 29,
+        "objects" : [
+          {
+            "intersection" : 14144,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14144
+          },
+          {
+            "intersection" : 4916,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4916
+          },
+          {
+            "intersection" : 1535,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1535
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 30,
+        "objects" : [
+          {
+            "intersection" : 14240,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14240
+          },
+          {
+            "intersection" : 4901,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4901
+          },
+          {
+            "intersection" : 1823,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1823
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 31,
+        "objects" : [
+          {
+            "intersection" : 14233,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14233
+          },
+          {
+            "intersection" : 4832,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4832
+          },
+          {
+            "intersection" : 1713,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1713
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 32,
+        "objects" : [
+          {
+            "intersection" : 14336,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14336
+          },
+          {
+            "intersection" : 4838,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 4838
+          },
+          {
+            "intersection" : 1687,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1687
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 33,
+        "objects" : [
+          {
+            "intersection" : 14519,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14519
+          },
+          {
+            "intersection" : 5099,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5099
+          },
+          {
+            "intersection" : 1586,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1586
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 34,
+        "objects" : [
+          {
+            "intersection" : 14798,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14798
+          },
+          {
+            "intersection" : 5051,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5051
+          },
+          {
+            "intersection" : 1568,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1568
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 35,
+        "objects" : [
+          {
+            "intersection" : 14864,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 14864
+          },
+          {
+            "intersection" : 5285,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5285
+          },
+          {
+            "intersection" : 1411,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1411
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 36,
+        "objects" : [
+          {
+            "intersection" : 15176,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 15176
+          },
+          {
+            "intersection" : 5524,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5524
+          },
+          {
+            "intersection" : 1354,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1354
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 37,
+        "objects" : [
+          {
+            "intersection" : 15328,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 15328
+          },
+          {
+            "intersection" : 5554,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5554
+          },
+          {
+            "intersection" : 1199,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1199
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 38,
+        "objects" : [
+          {
+            "intersection" : 15614,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 15614
+          },
+          {
+            "intersection" : 5652,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5652
+          },
+          {
+            "intersection" : 1159,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1159
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 39,
+        "objects" : [
+          {
+            "intersection" : 15780,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 15780
+          },
+          {
+            "intersection" : 5731,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5731
+          },
+          {
+            "intersection" : 1085,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 1085
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 40,
+        "objects" : [
+          {
+            "intersection" : 16849,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 16849
+          },
+          {
+            "intersection" : 5911,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5911
+          },
+          {
+            "intersection" : 920,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 920
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 41,
+        "objects" : [
+          {
+            "intersection" : 16973,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 16973
+          },
+          {
+            "intersection" : 5986,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 5986
+          },
+          {
+            "intersection" : 765,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 765
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 42,
+        "objects" : [
+          {
+            "intersection" : 16711,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 16711
+          },
+          {
+            "intersection" : 6101,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 6101
+          },
+          {
+            "intersection" : 635,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 635
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 43,
+        "objects" : [
+          {
+            "intersection" : 17006,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 17006
+          },
+          {
+            "intersection" : 6345,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 6345
+          },
+          {
+            "intersection" : 481,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 481
+          }
+        ]
+      },
+      {
+        "differingPixels" : 0,
+        "frameIndex" : 44,
+        "objects" : [
+          {
+            "intersection" : 17488,
+            "iou" : 1,
+            "objectID" : 1,
+            "union" : 17488
+          },
+          {
+            "intersection" : 6384,
+            "iou" : 1,
+            "objectID" : 2,
+            "union" : 6384
+          },
+          {
+            "intersection" : 385,
+            "iou" : 1,
+            "objectID" : 3,
+            "union" : 385
+          }
+        ]
+      }
+    ],
+    "pixelIdenticalFrames" : 39,
+    "referenceConfiguration" : "deaott__efficientvit_sam_l0",
+    "referencePrecision" : "FP32",
+    "referenceRefinementInterval" : 1,
+    "referenceRepoCommit" : "16416cf28aacba821684042c5012b412974ef531",
+    "referenceTorchVersion" : "2.7.0"
+  },
+  "perFrameMs" : [
+    867.80108336824924,
+    347.65024995431304,
+    312.63354164548218,
+    332.35404163133353,
+    305.06733327638358,
+    300.07079162169248,
+    303.03454166278243,
+    306.65833328384906,
+    302.02520824968815,
+    303.35654166992754,
+    302.444624947384,
+    303.32883330993354,
+    304.89304172806442,
+    306.12020834814757,
+    301.25679157208651,
+    302.52733337692916,
+    303.11520828399807,
+    302.25891666486859,
+    301.96879163850099,
+    304.59383327979594,
+    306.26437498722225,
+    300.64845841843635,
+    301.47287505678833,
+    309.60204172879457,
+    301.89145833719522,
+    300.68999994546175,
+    301.623500068672,
+    300.20166665781289,
+    299.9619166366756,
+    305.03533338196576,
+    345.01262509729713,
+    305.36529165692627,
+    306.66670831851661,
+    302.03129164874554,
+    306.73291662242264,
+    304.18033339083195,
+    317.25008331704885,
+    313.77691670786589,
+    327.91708328295499,
+    319.99600003473461,
+    314.13316656835377,
+    309.76874998304993,
+    303.96937497425824,
+    306.2987916637212
+  ],
+  "precision" : "FP32",
+  "referenceSeedComputedOnDevice" : false,
+  "refinementInterval" : 1,
+  "seedInitializationMs" : 160.94700002577156,
+  "skippedFramePolicy" : "tracker_only",
+  "timedFrames" : 44,
+  "trackerReferenceProbe" : {
+    "inputPreparationMs" : 5.2269166335463524,
+    "modelLoadMs" : 160.32933339010924,
+    "totalMsExcludingModelLoad" : 1062.4227082589641,
+    "trackerMemorySetupMs" : 4.7965416451916099,
+    "trackerReferencePredictionMs" : 1052.3992499802262
+  },
+  "trackingStageTiming" : {
+    "firstStepMs" : {
+      "dino" : 60.075416695326567,
+      "otherTrackingWork" : 0.023999949917197227,
+      "refinerDecoder" : 375.96258334815502,
+      "refinerEncoder" : 121.66654167231172,
+      "swiftCoarseMaskProcessing" : 2.9341250192373991,
+      "swiftDinoFeatureRead" : 0.14187500346451998,
+      "swiftMemoryMaskPacking" : 2.7847082819789648,
+      "swiftRefinementMaskProcessing" : 28.688124963082373,
+      "swiftShortTermMemory" : 3.4610417205840349,
+      "swiftTrackerInputPacking" : 2.2797916317358613,
+      "trackerMemoryWrite" : 180.19758339505643,
+      "trackerStep" : 89.585291687399149
+    },
+    "laterStepMedianMs" : {
+      "dino" : 59.591333265416324,
+      "otherTrackingWork" : 0.014291726984083652,
+      "refinerDecoder" : 62.763208406977355,
+      "refinerEncoder" : 67.854666616767645,
+      "swiftCoarseMaskProcessing" : 3.1111666467040777,
+      "swiftDinoFeatureRead" : 0.054083298891782761,
+      "swiftLongTermMemory" : 4.135750001296401,
+      "swiftMemoryMaskPacking" : 2.0290416432544589,
+      "swiftRefinementMaskProcessing" : 36.850541830062866,
+      "swiftShortTermMemory" : 3.2616249518468976,
+      "swiftTrackerInputPacking" : 1.9964167149737477,
+      "trackerMemoryWrite" : 19.685333361849189,
+      "trackerStep" : 45.676000067032874
+    },
+    "perFrame" : [
+      {
+        "frameIndex" : 1,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.075416695326567,
+          "otherTrackingWork" : 0.023999949917197227,
+          "refinerDecoder" : 375.96258334815502,
+          "refinerEncoder" : 121.66654167231172,
+          "swiftCoarseMaskProcessing" : 2.9341250192373991,
+          "swiftDinoFeatureRead" : 0.14187500346451998,
+          "swiftMemoryMaskPacking" : 2.7847082819789648,
+          "swiftRefinementMaskProcessing" : 28.688124963082373,
+          "swiftShortTermMemory" : 3.4610417205840349,
+          "swiftTrackerInputPacking" : 2.2797916317358613,
+          "trackerMemoryWrite" : 180.19758339505643,
+          "trackerStep" : 89.585291687399149
+        }
+      },
+      {
+        "frameIndex" : 2,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 58.887416729703546,
+          "otherTrackingWork" : 0.014458317309617996,
+          "refinerDecoder" : 91.879291692748666,
+          "refinerEncoder" : 87.458124966360629,
+          "swiftCoarseMaskProcessing" : 3.0225833179429173,
+          "swiftDinoFeatureRead" : 0.12379174586385489,
+          "swiftMemoryMaskPacking" : 3.1437498982995749,
+          "swiftRefinementMaskProcessing" : 33.266041660681367,
+          "swiftShortTermMemory" : 3.4601666266098619,
+          "swiftTrackerInputPacking" : 1.2821250129491091,
+          "trackerMemoryWrite" : 19.88566666841507,
+          "trackerStep" : 45.226833317428827
+        }
+      },
+      {
+        "frameIndex" : 3,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.142124955542386,
+          "otherTrackingWork" : 0.013083335943520069,
+          "refinerDecoder" : 74.012416647747159,
+          "refinerEncoder" : 72.315208264626563,
+          "swiftCoarseMaskProcessing" : 3.0130832456052303,
+          "swiftDinoFeatureRead" : 0.059541664086282253,
+          "swiftMemoryMaskPacking" : 2.0219999132677913,
+          "swiftRefinementMaskProcessing" : 32.757833483628929,
+          "swiftShortTermMemory" : 3.4717499511316419,
+          "swiftTrackerInputPacking" : 1.9205000717192888,
+          "trackerMemoryWrite" : 19.551375065930188,
+          "trackerStep" : 44.354625046253204
+        }
+      },
+      {
+        "frameIndex" : 4,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.025458340533078,
+          "otherTrackingWork" : 0.012250267900526524,
+          "refinerDecoder" : 78.007333329878747,
+          "refinerEncoder" : 72.818999993614852,
+          "swiftCoarseMaskProcessing" : 3.214166616089642,
+          "swiftDinoFeatureRead" : 0.059833400882780552,
+          "swiftMemoryMaskPacking" : 1.8370415782555938,
+          "swiftRefinementMaskProcessing" : 33.42049999628216,
+          "swiftShortTermMemory" : 2.9124165885150433,
+          "swiftTrackerInputPacking" : 1.827166648581624,
+          "trackerMemoryWrite" : 19.330041599459946,
+          "trackerStep" : 58.888833271339536
+        }
+      },
+      {
+        "frameIndex" : 5,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.851791593246162,
+          "otherTrackingWork" : 0.012291711755096912,
+          "refinerDecoder" : 62.215500045567751,
+          "refinerEncoder" : 71.970541612245142,
+          "swiftCoarseMaskProcessing" : 3.0188333475962281,
+          "swiftDinoFeatureRead" : 0.055624986998736858,
+          "swiftMemoryMaskPacking" : 1.6938333865255117,
+          "swiftRefinementMaskProcessing" : 37.632249994203448,
+          "swiftShortTermMemory" : 3.2616249518468976,
+          "swiftTrackerInputPacking" : 1.4349583070725203,
+          "trackerMemoryWrite" : 19.538125023245811,
+          "trackerStep" : 44.381958316080272
+        }
+      },
+      {
+        "frameIndex" : 6,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.165333397686481,
+          "otherTrackingWork" : 0.014291726984083652,
+          "refinerDecoder" : 62.931041698902845,
+          "refinerEncoder" : 67.600208334624767,
+          "swiftCoarseMaskProcessing" : 3.2148750033229589,
+          "swiftDinoFeatureRead" : 0.054249889217317104,
+          "swiftMemoryMaskPacking" : 1.6936666797846556,
+          "swiftRefinementMaskProcessing" : 36.925041582435369,
+          "swiftShortTermMemory" : 3.1357916304841638,
+          "swiftTrackerInputPacking" : 1.6339166322723031,
+          "trackerMemoryWrite" : 19.118333351798356,
+          "trackerStep" : 44.584041694179177
+        }
+      },
+      {
+        "frameIndex" : 7,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.444791568443179,
+          "otherTrackingWork" : 0.012375181540846825,
+          "refinerDecoder" : 62.69945832900703,
+          "refinerEncoder" : 68.180708331055939,
+          "swiftCoarseMaskProcessing" : 3.2107082661241293,
+          "swiftDinoFeatureRead" : 0.053333351388573647,
+          "swiftMemoryMaskPacking" : 1.7471249448135495,
+          "swiftRefinementMaskProcessing" : 37.185916677117348,
+          "swiftShortTermMemory" : 3.2421667128801346,
+          "swiftTrackerInputPacking" : 1.6396666178479791,
+          "trackerMemoryWrite" : 19.625999964773655,
+          "trackerStep" : 44.992291717790067
+        }
+      },
+      {
+        "frameIndex" : 8,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.645500034093857,
+          "otherTrackingWork" : 0.017374753952026367,
+          "refinerDecoder" : 63.430958311073482,
+          "refinerEncoder" : 70.724499993957579,
+          "swiftCoarseMaskProcessing" : 3.7190832663327456,
+          "swiftDinoFeatureRead" : 0.053583295084536076,
+          "swiftMemoryMaskPacking" : 2.1032083313912153,
+          "swiftRefinementMaskProcessing" : 36.894208402372897,
+          "swiftShortTermMemory" : 3.1497083837166429,
+          "swiftTrackerInputPacking" : 1.7703750636428595,
+          "trackerMemoryWrite" : 19.473833381198347,
+          "trackerStep" : 45.676000067032874
+        }
+      },
+      {
+        "frameIndex" : 9,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.995791641995311,
+          "otherTrackingWork" : 0.014999997802078724,
+          "refinerDecoder" : 62.090166728012264,
+          "refinerEncoder" : 67.83937499858439,
+          "swiftCoarseMaskProcessing" : 3.2169583719223738,
+          "swiftDinoFeatureRead" : 0.053374911658465862,
+          "swiftMemoryMaskPacking" : 2.1866250317543745,
+          "swiftRefinementMaskProcessing" : 36.754708271473646,
+          "swiftShortTermMemory" : 3.4534583101049066,
+          "swiftTrackerInputPacking" : 1.6175416531041265,
+          "trackerMemoryWrite" : 19.849833333864808,
+          "trackerStep" : 44.952374999411404
+        }
+      },
+      {
+        "frameIndex" : 10,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.594541671685874,
+          "otherTrackingWork" : 0.013541663065552711,
+          "refinerDecoder" : 63.662833301350474,
+          "refinerEncoder" : 67.947166739031672,
+          "swiftCoarseMaskProcessing" : 3.1155833275988698,
+          "swiftDinoFeatureRead" : 0.054041622206568718,
+          "swiftMemoryMaskPacking" : 2.1544999908655882,
+          "swiftRefinementMaskProcessing" : 36.793333245441318,
+          "swiftShortTermMemory" : 3.1502083875238895,
+          "swiftTrackerInputPacking" : 2.0830832654610276,
+          "trackerMemoryWrite" : 19.880583393387496,
+          "trackerStep" : 44.907125062309206
+        }
+      },
+      {
+        "frameIndex" : 11,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.249375062994659,
+          "otherTrackingWork" : 0.014499993994832039,
+          "refinerDecoder" : 62.257583253085613,
+          "refinerEncoder" : 67.89491674862802,
+          "swiftCoarseMaskProcessing" : 3.1842082971706986,
+          "swiftDinoFeatureRead" : 0.061291619203984737,
+          "swiftMemoryMaskPacking" : 1.7161666182801127,
+          "swiftRefinementMaskProcessing" : 36.59141669049859,
+          "swiftShortTermMemory" : 3.1401667511090636,
+          "swiftTrackerInputPacking" : 1.6167499125003815,
+          "trackerMemoryWrite" : 19.732916727662086,
+          "trackerStep" : 45.985333272255957
+        }
+      },
+      {
+        "frameIndex" : 12,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.647708316333592,
+          "otherTrackingWork" : 0.016749836504459381,
+          "refinerDecoder" : 62.590625020675361,
+          "refinerEncoder" : 67.707416601479053,
+          "swiftCoarseMaskProcessing" : 3.0465000309050083,
+          "swiftDinoFeatureRead" : 0.055000069551169872,
+          "swiftMemoryMaskPacking" : 2.0945833530277014,
+          "swiftRefinementMaskProcessing" : 37.541083409450948,
+          "swiftShortTermMemory" : 3.4568749833852053,
+          "swiftTrackerInputPacking" : 1.6398333245888352,
+          "trackerMemoryWrite" : 20.139875006861985,
+          "trackerStep" : 45.392583357170224
+        }
+      },
+      {
+        "frameIndex" : 13,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.644416673108935,
+          "otherTrackingWork" : 0.014041434042155743,
+          "refinerDecoder" : 62.423416646197438,
+          "refinerEncoder" : 68.200291600078344,
+          "swiftCoarseMaskProcessing" : 3.1111666467040777,
+          "swiftDinoFeatureRead" : 0.053083291277289391,
+          "swiftMemoryMaskPacking" : 2.2288750624284148,
+          "swiftRefinementMaskProcessing" : 38.210916798561811,
+          "swiftShortTermMemory" : 3.3352083992213011,
+          "swiftTrackerInputPacking" : 1.9999167416244745,
+          "trackerMemoryWrite" : 19.893666729331017,
+          "trackerStep" : 45.778041705489159
+        }
+      },
+      {
+        "frameIndex" : 14,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.598458279855549,
+          "otherTrackingWork" : 0.014791847206652164,
+          "refinerDecoder" : 64.597333315759897,
+          "refinerEncoder" : 67.766208318062127,
+          "swiftCoarseMaskProcessing" : 3.0612499685958028,
+          "swiftDinoFeatureRead" : 0.051958370022475719,
+          "swiftMemoryMaskPacking" : 2.0395416067913175,
+          "swiftRefinementMaskProcessing" : 36.716458387672901,
+          "swiftShortTermMemory" : 3.0932083027437329,
+          "swiftTrackerInputPacking" : 2.4811666226014495,
+          "trackerMemoryWrite" : 19.649500027298927,
+          "trackerStep" : 46.050333301536739
+        }
+      },
+      {
+        "frameIndex" : 15,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.405291685834527,
+          "otherTrackingWork" : 0.014541670680046082,
+          "refinerDecoder" : 61.552958330139518,
+          "refinerEncoder" : 67.71250010933727,
+          "swiftCoarseMaskProcessing" : 3.0547500355169177,
+          "swiftDinoFeatureRead" : 0.054999953135848045,
+          "swiftMemoryMaskPacking" : 2.1075416589155793,
+          "swiftRefinementMaskProcessing" : 37.508583278395236,
+          "swiftShortTermMemory" : 3.4936666488647461,
+          "swiftTrackerInputPacking" : 1.6827916260808706,
+          "trackerMemoryWrite" : 19.770041573792696,
+          "trackerStep" : 44.899125001393259
+        }
+      },
+      {
+        "frameIndex" : 16,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.329124982468784,
+          "otherTrackingWork" : 0.015833298675715923,
+          "refinerDecoder" : 62.607791624031961,
+          "refinerEncoder" : 67.955499980598688,
+          "swiftCoarseMaskProcessing" : 2.9881250811740756,
+          "swiftDinoFeatureRead" : 0.055708340369164944,
+          "swiftMemoryMaskPacking" : 2.121041645295918,
+          "swiftRefinementMaskProcessing" : 37.771583418361843,
+          "swiftShortTermMemory" : 3.6194582935422659,
+          "swiftTrackerInputPacking" : 1.507208333350718,
+          "trackerMemoryWrite" : 19.803583389148116,
+          "trackerStep" : 44.752374989911914
+        }
+      },
+      {
+        "frameIndex" : 17,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.420166701078415,
+          "otherTrackingWork" : 0.014541554264724255,
+          "refinerDecoder" : 61.085999943315983,
+          "refinerEncoder" : 67.796666640788317,
+          "swiftCoarseMaskProcessing" : 3.0697500333189964,
+          "swiftDinoFeatureRead" : 0.059041660279035568,
+          "swiftMemoryMaskPacking" : 1.9919583573937416,
+          "swiftRefinementMaskProcessing" : 38.581583416089416,
+          "swiftShortTermMemory" : 3.2933750189840794,
+          "swiftTrackerInputPacking" : 2.0170416682958603,
+          "trackerMemoryWrite" : 19.740958348847926,
+          "trackerStep" : 45.044124941341579
+        }
+      },
+      {
+        "frameIndex" : 18,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.766249964013696,
+          "otherTrackingWork" : 0.018041697330772877,
+          "refinerDecoder" : 63.007208285853267,
+          "refinerEncoder" : 67.629750003106892,
+          "swiftCoarseMaskProcessing" : 3.1103750225156546,
+          "swiftDinoFeatureRead" : 0.04912505391985178,
+          "swiftMemoryMaskPacking" : 2.1736250491812825,
+          "swiftRefinementMaskProcessing" : 36.837166640907526,
+          "swiftShortTermMemory" : 3.0869583133608103,
+          "swiftTrackerInputPacking" : 1.9964167149737477,
+          "trackerMemoryWrite" : 19.350999966263771,
+          "trackerStep" : 45.232999953441322
+        }
+      },
+      {
+        "frameIndex" : 19,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.047708335332572,
+          "otherTrackingWork" : 0.011333613656461239,
+          "refinerDecoder" : 62.455416657030582,
+          "refinerEncoder" : 67.980124964378774,
+          "swiftCoarseMaskProcessing" : 3.0799582600593567,
+          "swiftDinoFeatureRead" : 0.056208227761089802,
+          "swiftMemoryMaskPacking" : 1.7305415822193027,
+          "swiftRefinementMaskProcessing" : 37.398333428427577,
+          "swiftShortTermMemory" : 3.2903749961405993,
+          "swiftTrackerInputPacking" : 1.5683332458138466,
+          "trackerMemoryWrite" : 19.766999990679324,
+          "trackerStep" : 44.583458337001503
+        }
+      },
+      {
+        "frameIndex" : 20,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.975958312861621,
+          "otherTrackingWork" : 0.014749821275472641,
+          "refinerDecoder" : 62.474958365783095,
+          "refinerEncoder" : 67.718166625127196,
+          "swiftCoarseMaskProcessing" : 3.0927499756217003,
+          "swiftDinoFeatureRead" : 0.054083298891782761,
+          "swiftMemoryMaskPacking" : 1.700541703030467,
+          "swiftRefinementMaskProcessing" : 37.760958424769342,
+          "swiftShortTermMemory" : 3.2897499622777104,
+          "swiftTrackerInputPacking" : 2.1400416735559702,
+          "trackerMemoryWrite" : 19.848250085487962,
+          "trackerStep" : 46.523625031113625
+        }
+      },
+      {
+        "frameIndex" : 21,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.788124985061586,
+          "otherTrackingWork" : 0.016291625797748566,
+          "refinerDecoder" : 63.694208394736052,
+          "refinerEncoder" : 67.694375058636069,
+          "swiftCoarseMaskProcessing" : 2.9775833245366812,
+          "swiftDinoFeatureRead" : 0.053166644647717476,
+          "swiftMemoryMaskPacking" : 2.2054166765883565,
+          "swiftRefinementMaskProcessing" : 39.0549999428913,
+          "swiftShortTermMemory" : 3.442124929279089,
+          "swiftTrackerInputPacking" : 2.0208749920129776,
+          "trackerMemoryWrite" : 19.680375000461936,
+          "trackerStep" : 45.636833412572742
+        }
+      },
+      {
+        "frameIndex" : 22,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.291666722856462,
+          "otherTrackingWork" : 0.012166798114776611,
+          "refinerDecoder" : 61.732124886475503,
+          "refinerEncoder" : 67.60516669601202,
+          "swiftCoarseMaskProcessing" : 2.9721249593421817,
+          "swiftDinoFeatureRead" : 0.060166697949171066,
+          "swiftMemoryMaskPacking" : 1.7010415904223919,
+          "swiftRefinementMaskProcessing" : 36.850541830062866,
+          "swiftShortTermMemory" : 3.2667083432897925,
+          "swiftTrackerInputPacking" : 2.040666644461453,
+          "trackerMemoryWrite" : 19.793791580013931,
+          "trackerStep" : 45.322291669435799
+        }
+      },
+      {
+        "frameIndex" : 23,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.353916672989726,
+          "otherTrackingWork" : 0.014166696928441525,
+          "refinerDecoder" : 62.09141667932272,
+          "refinerEncoder" : 67.795624956488609,
+          "swiftCoarseMaskProcessing" : 3.0979999573901296,
+          "swiftDinoFeatureRead" : 0.053458381444215775,
+          "swiftMemoryMaskPacking" : 1.6639583045616746,
+          "swiftRefinementMaskProcessing" : 36.945916712284088,
+          "swiftShortTermMemory" : 3.3038749825209379,
+          "swiftTrackerInputPacking" : 1.8847082974389195,
+          "trackerMemoryWrite" : 19.648166722618043,
+          "trackerStep" : 45.61966669280082
+        }
+      },
+      {
+        "frameIndex" : 24,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.687708388082683,
+          "otherTrackingWork" : 0.017166836187243462,
+          "refinerDecoder" : 64.496291568502784,
+          "refinerEncoder" : 67.854666616767645,
+          "swiftCoarseMaskProcessing" : 3.1440833117812872,
+          "swiftDinoFeatureRead" : 0.051416573114693165,
+          "swiftMemoryMaskPacking" : 2.1713749738410115,
+          "swiftRefinementMaskProcessing" : 41.281000128947198,
+          "swiftShortTermMemory" : 3.5822499776259065,
+          "swiftTrackerInputPacking" : 1.6385833732783794,
+          "trackerMemoryWrite" : 19.922583247534931,
+          "trackerStep" : 45.754916733130813
+        }
+      },
+      {
+        "frameIndex" : 25,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.591333265416324,
+          "otherTrackingWork" : 0.019458122551441193,
+          "refinerDecoder" : 62.787916627712548,
+          "refinerEncoder" : 67.736041732132435,
+          "swiftCoarseMaskProcessing" : 2.9795416630804539,
+          "swiftDinoFeatureRead" : 0.050750095397233963,
+          "swiftMemoryMaskPacking" : 2.0708750234916806,
+          "swiftRefinementMaskProcessing" : 36.627583322115242,
+          "swiftShortTermMemory" : 3.1320833368226886,
+          "swiftTrackerInputPacking" : 1.6485833330079913,
+          "trackerMemoryWrite" : 19.456500071100891,
+          "trackerStep" : 45.790791744366288
+        }
+      },
+      {
+        "frameIndex" : 26,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.135249979794025,
+          "otherTrackingWork" : 0.013875076547265053,
+          "refinerDecoder" : 61.388500034809113,
+          "refinerEncoder" : 67.879083333536983,
+          "swiftCoarseMaskProcessing" : 3.0768750002607703,
+          "swiftDinoFeatureRead" : 0.053541618399322033,
+          "swiftMemoryMaskPacking" : 2.0612082444131374,
+          "swiftRefinementMaskProcessing" : 36.454708315432072,
+          "swiftShortTermMemory" : 3.1357499537989497,
+          "swiftTrackerInputPacking" : 1.5721250092610717,
+          "trackerMemoryWrite" : 19.685333361849189,
+          "trackerStep" : 45.233750017359853
+        }
+      },
+      {
+        "frameIndex" : 27,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.566291631199419,
+          "otherTrackingWork" : 0.012458302080631256,
+          "refinerDecoder" : 63.091041636653244,
+          "refinerEncoder" : 67.791791749186814,
+          "swiftCoarseMaskProcessing" : 2.9841667274013162,
+          "swiftDinoFeatureRead" : 0.051083392463624477,
+          "swiftMemoryMaskPacking" : 1.6798749566078186,
+          "swiftRefinementMaskProcessing" : 37.010791595093906,
+          "swiftShortTermMemory" : 3.2443333184346557,
+          "swiftTrackerInputPacking" : 1.6956250183284283,
+          "trackerMemoryWrite" : 19.54850007314235,
+          "trackerStep" : 44.947541668079793
+        }
+      },
+      {
+        "frameIndex" : 28,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.114499948918819,
+          "otherTrackingWork" : 0.012208125554025173,
+          "refinerDecoder" : 62.822249950841069,
+          "refinerEncoder" : 67.701625055633485,
+          "swiftCoarseMaskProcessing" : 2.9867084231227636,
+          "swiftDinoFeatureRead" : 0.051166745834052563,
+          "swiftMemoryMaskPacking" : 2.2111251018941402,
+          "swiftRefinementMaskProcessing" : 35.715291742235422,
+          "swiftShortTermMemory" : 3.1419582664966583,
+          "swiftTrackerInputPacking" : 1.6787082422524691,
+          "trackerMemoryWrite" : 19.693208392709494,
+          "trackerStep" : 45.072916662320495
+        }
+      },
+      {
+        "frameIndex" : 29,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.370583388954401,
+          "otherTrackingWork" : 0.013958313502371311,
+          "refinerDecoder" : 62.763208406977355,
+          "refinerEncoder" : 67.600250011309981,
+          "swiftCoarseMaskProcessing" : 2.9858333291485906,
+          "swiftDinoFeatureRead" : 0.055333366617560387,
+          "swiftMemoryMaskPacking" : 2.0760833285748959,
+          "swiftRefinementMaskProcessing" : 36.371916532516479,
+          "swiftShortTermMemory" : 3.0977083370089531,
+          "swiftTrackerInputPacking" : 1.5632499707862735,
+          "trackerMemoryWrite" : 19.658999983221292,
+          "trackerStep" : 44.404791668057442
+        }
+      },
+      {
+        "frameIndex" : 30,
+        "longTermTokens" : 943,
+        "longTermWriteScheduled" : true,
+        "stageMs" : {
+          "dino" : 59.053250006400049,
+          "otherTrackingWork" : 0.014291610568761826,
+          "refinerDecoder" : 62.21741670742631,
+          "refinerEncoder" : 67.613791674375534,
+          "swiftCoarseMaskProcessing" : 3.0413332860916853,
+          "swiftDinoFeatureRead" : 0.057000084780156612,
+          "swiftLongTermMemory" : 4.135750001296401,
+          "swiftMemoryMaskPacking" : 2.0290416432544589,
+          "swiftRefinementMaskProcessing" : 37.402124959044158,
+          "swiftShortTermMemory" : 3.4882917534559965,
+          "swiftTrackerInputPacking" : 1.7185417236760259,
+          "trackerMemoryWrite" : 19.663791637867689,
+          "trackerStep" : 44.60070829372853
+        }
+      },
+      {
+        "frameIndex" : 31,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.05991664621979,
+          "otherTrackingWork" : 0.017458340153098106,
+          "refinerDecoder" : 60.43662503361702,
+          "refinerEncoder" : 67.895958316512406,
+          "swiftCoarseMaskProcessing" : 2.8250833274796605,
+          "swiftDinoFeatureRead" : 0.056624994613230228,
+          "swiftMemoryMaskPacking" : 1.7532083438709378,
+          "swiftRefinementMaskProcessing" : 35.169749986380339,
+          "swiftShortTermMemory" : 3.1267916783690453,
+          "swiftTrackerInputPacking" : 4.3028750224038959,
+          "trackerMemoryWrite" : 19.461166695691645,
+          "trackerStep" : 90.907166711986065
+        }
+      },
+      {
+        "frameIndex" : 32,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.799583279527724,
+          "otherTrackingWork" : 0.015583238564431667,
+          "refinerDecoder" : 61.599916662089527,
+          "refinerEncoder" : 68.00741667393595,
+          "swiftCoarseMaskProcessing" : 3.2020416110754013,
+          "swiftDinoFeatureRead" : 0.053875031881034374,
+          "swiftMemoryMaskPacking" : 1.6980416839942336,
+          "swiftRefinementMaskProcessing" : 37.611333420500159,
+          "swiftShortTermMemory" : 3.292375011369586,
+          "swiftTrackerInputPacking" : 2.8651249594986439,
+          "trackerMemoryWrite" : 19.702541758306324,
+          "trackerStep" : 47.517458326183259
+        }
+      },
+      {
+        "frameIndex" : 33,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.279041714034975,
+          "otherTrackingWork" : 0.014833291061222553,
+          "refinerDecoder" : 63.549291691742837,
+          "refinerEncoder" : 67.830999963916838,
+          "swiftCoarseMaskProcessing" : 3.1203333055600524,
+          "swiftDinoFeatureRead" : 0.053416704759001732,
+          "swiftMemoryMaskPacking" : 1.7108749598264694,
+          "swiftRefinementMaskProcessing" : 38.013583282008767,
+          "swiftShortTermMemory" : 3.3454166259616613,
+          "swiftTrackerInputPacking" : 2.4882083525881171,
+          "trackerMemoryWrite" : 19.892166717909276,
+          "trackerStep" : 47.368541709147394
+        }
+      },
+      {
+        "frameIndex" : 34,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.14087500423193,
+          "otherTrackingWork" : 0.011541764251887798,
+          "refinerDecoder" : 61.562416725791991,
+          "refinerEncoder" : 67.735291668213904,
+          "swiftCoarseMaskProcessing" : 3.1404165783897042,
+          "swiftDinoFeatureRead" : 0.054666656069457531,
+          "swiftMemoryMaskPacking" : 1.6654166392982006,
+          "swiftRefinementMaskProcessing" : 36.493999999947846,
+          "swiftShortTermMemory" : 3.2936249626800418,
+          "swiftTrackerInputPacking" : 2.4674999294802547,
+          "trackerMemoryWrite" : 19.261125009506941,
+          "trackerStep" : 47.204416710883379
+        }
+      },
+      {
+        "frameIndex" : 35,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.467999963089824,
+          "otherTrackingWork" : 0.015541561879217625,
+          "refinerDecoder" : 63.676291727460921,
+          "refinerEncoder" : 67.798041622154415,
+          "swiftCoarseMaskProcessing" : 3.1268750317394733,
+          "swiftDinoFeatureRead" : 0.053875031881034374,
+          "swiftMemoryMaskPacking" : 2.0351666025817394,
+          "swiftRefinementMaskProcessing" : 35.534875001758337,
+          "swiftShortTermMemory" : 3.1163750682026148,
+          "swiftTrackerInputPacking" : 2.5565417017787695,
+          "trackerMemoryWrite" : 20.345250028185546,
+          "trackerStep" : 49.006083281710744
+        }
+      },
+      {
+        "frameIndex" : 36,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.307208401151001,
+          "otherTrackingWork" : 0.016666599549353123,
+          "refinerDecoder" : 61.77904165815562,
+          "refinerEncoder" : 67.481916630640626,
+          "swiftCoarseMaskProcessing" : 3.1822917517274618,
+          "swiftDinoFeatureRead" : 0.06091664545238018,
+          "swiftMemoryMaskPacking" : 2.1633750293403864,
+          "swiftRefinementMaskProcessing" : 37.225750042125583,
+          "swiftShortTermMemory" : 3.4635832998901606,
+          "swiftTrackerInputPacking" : 2.546750009059906,
+          "trackerMemoryWrite" : 19.673166680149734,
+          "trackerStep" : 47.279666643589735
+        }
+      },
+      {
+        "frameIndex" : 37,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.575375053100288,
+          "otherTrackingWork" : 0.012041768059134483,
+          "refinerDecoder" : 73.583166697062552,
+          "refinerEncoder" : 72.149208397604525,
+          "swiftCoarseMaskProcessing" : 3.1179999932646751,
+          "swiftDinoFeatureRead" : 0.10549998842179775,
+          "swiftMemoryMaskPacking" : 1.6225415747612715,
+          "swiftRefinementMaskProcessing" : 33.715083147399127,
+          "swiftShortTermMemory" : 2.9667500639334321,
+          "swiftTrackerInputPacking" : 3.1990415882319212,
+          "trackerMemoryWrite" : 19.135333364829421,
+          "trackerStep" : 48.068041680380702
+        }
+      },
+      {
+        "frameIndex" : 38,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.808874968439341,
+          "otherTrackingWork" : 0.014041783288121223,
+          "refinerDecoder" : 70.2255415963009,
+          "refinerEncoder" : 72.823000024072826,
+          "swiftCoarseMaskProcessing" : 3.1304999720305204,
+          "swiftDinoFeatureRead" : 0.055458280257880688,
+          "swiftMemoryMaskPacking" : 1.7539582913741469,
+          "swiftRefinementMaskProcessing" : 34.658416756428778,
+          "swiftShortTermMemory" : 3.0995416454970837,
+          "swiftTrackerInputPacking" : 2.0810833666473627,
+          "trackerMemoryWrite" : 19.38958337996155,
+          "trackerStep" : 46.736916643567383
+        }
+      },
+      {
+        "frameIndex" : 39,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.082666644826531,
+          "otherTrackingWork" : 0.014083459973335266,
+          "refinerDecoder" : 72.53500004298985,
+          "refinerEncoder" : 81.249916576780379,
+          "swiftCoarseMaskProcessing" : 3.1349166529253125,
+          "swiftDinoFeatureRead" : 0.052124960348010063,
+          "swiftMemoryMaskPacking" : 2.0822499645873904,
+          "swiftRefinementMaskProcessing" : 36.333416705019772,
+          "swiftShortTermMemory" : 3.4501249901950359,
+          "swiftTrackerInputPacking" : 2.4703749222680926,
+          "trackerMemoryWrite" : 20.247583393938839,
+          "trackerStep" : 47.264624969102442
+        }
+      },
+      {
+        "frameIndex" : 40,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.629416675306857,
+          "otherTrackingWork" : 0.012708362191915512,
+          "refinerDecoder" : 68.538250052370131,
+          "refinerEncoder" : 72.397666750475764,
+          "swiftCoarseMaskProcessing" : 3.1913333805277944,
+          "swiftDinoFeatureRead" : 0.051458249799907207,
+          "swiftMemoryMaskPacking" : 2.0945416763424873,
+          "swiftRefinementMaskProcessing" : 36.213791463524103,
+          "swiftShortTermMemory" : 3.2199167180806398,
+          "swiftTrackerInputPacking" : 2.3508333833888173,
+          "trackerMemoryWrite" : 19.875041674822569,
+          "trackerStep" : 52.421041647903621
+        }
+      },
+      {
+        "frameIndex" : 41,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.340916690416634,
+          "otherTrackingWork" : 0.015458324924111366,
+          "refinerDecoder" : 70.788916666060686,
+          "refinerEncoder" : 72.605041670612991,
+          "swiftCoarseMaskProcessing" : 3.1963333021849394,
+          "swiftDinoFeatureRead" : 0.052749994210898876,
+          "swiftMemoryMaskPacking" : 1.9847082439810038,
+          "swiftRefinementMaskProcessing" : 33.072416670620441,
+          "swiftShortTermMemory" : 2.947041648440063,
+          "swiftTrackerInputPacking" : 3.1375833787024021,
+          "trackerMemoryWrite" : 19.404541701078415,
+          "trackerStep" : 47.587458277121186
+        }
+      },
+      {
+        "frameIndex" : 42,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.14816667791456,
+          "otherTrackingWork" : 0.012541655451059341,
+          "refinerDecoder" : 63.736958312802017,
+          "refinerEncoder" : 72.467041667550802,
+          "swiftCoarseMaskProcessing" : 3.1954583246260881,
+          "swiftDinoFeatureRead" : 0.053666648454964161,
+          "swiftMemoryMaskPacking" : 1.9618750084191561,
+          "swiftRefinementMaskProcessing" : 36.715750000439584,
+          "swiftShortTermMemory" : 3.2559583196416497,
+          "swiftTrackerInputPacking" : 2.6287500513717532,
+          "trackerMemoryWrite" : 19.701999961398542,
+          "trackerStep" : 46.890583354979753
+        }
+      },
+      {
+        "frameIndex" : 43,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 59.313124977052212,
+          "otherTrackingWork" : 0.012625008821487427,
+          "refinerDecoder" : 60.293208342045546,
+          "refinerEncoder" : 70.40108332876116,
+          "swiftCoarseMaskProcessing" : 3.1864999327808619,
+          "swiftDinoFeatureRead" : 0.054375035688281059,
+          "swiftMemoryMaskPacking" : 1.8738749204203486,
+          "swiftRefinementMaskProcessing" : 36.911583389155567,
+          "swiftShortTermMemory" : 3.255416639149189,
+          "swiftTrackerInputPacking" : 2.4190417025238276,
+          "trackerMemoryWrite" : 19.359958358108997,
+          "trackerStep" : 46.888583339750767
+        }
+      },
+      {
+        "frameIndex" : 44,
+        "longTermTokens" : 1886,
+        "longTermWriteScheduled" : false,
+        "stageMs" : {
+          "dino" : 60.207791742868721,
+          "otherTrackingWork" : 0.01666671596467495,
+          "refinerDecoder" : 62.327833264134824,
+          "refinerEncoder" : 67.752250004559755,
+          "swiftCoarseMaskProcessing" : 3.1622083624824882,
+          "swiftDinoFeatureRead" : 0.10924995876848698,
+          "swiftMemoryMaskPacking" : 2.135499962605536,
+          "swiftRefinementMaskProcessing" : 37.90850006043911,
+          "swiftShortTermMemory" : 3.391541657038033,
+          "swiftTrackerInputPacking" : 2.4387500016018748,
+          "trackerMemoryWrite" : 19.840666675008833,
+          "trackerStep" : 47.007833258248866
+        }
+      }
+    ]
+  },
+  "warmupSteps" : 0,
+  "width" : 640
+}

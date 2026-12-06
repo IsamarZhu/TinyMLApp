@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import CoreTransferable
 import UIKit
 
 struct TrackingDemoView: View {
@@ -7,9 +8,14 @@ struct TrackingDemoView: View {
     @State private var frame: CGImage?
     @State private var frameIndex = 0
     @State private var latency: Double?
+    @State private var meanIoU: Double?
+    @State private var isGroundTruth = false
     @State private var error: String?
     @State private var importing = false
+    @State private var importMode = "lvos"
     @State private var live = false
+    @State private var cadence = RefinementCadence.everyFrame
+    @State private var compute = TrackingCompute.cpu
     @State private var totalFrames = TrackingFixture.demo.frameCount
     @State private var report: URL?
 
@@ -28,14 +34,46 @@ struct TrackingDemoView: View {
                 ProgressView(value: Double(frameIndex + 1), total: Double(totalFrames))
                 Button("Stop", role: .cancel) { task?.cancel() }
             } else {
+                LabeledContent("Compute units") {
+                    Picker("Compute units", selection: $compute) {
+                        ForEach(TrackingCompute.allCases, id: \.self) { option in
+                            Text(option.rawValue).tag(option)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                }
+                Picker("Refinement", selection: $cadence) {
+                    ForEach(RefinementCadence.allCases, id: \.self) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityLabel("Demo and live refinement cadence")
                 Button("Run demo", systemImage: "play.fill", action: { start() })
                     .buttonStyle(.borderedProminent)
-                Button("Run LVOS benchmark", systemImage: "folder") { importing = true }
+                Button("Run LVOS benchmark", systemImage: "folder") { importMode = "lvos"; importing = true }
+                Button("Run DAVIS benchmark", systemImage: "folder") { importMode = "davis"; importing = true }
                 Button("Live camera tracking", systemImage: "video") { live = true }
-                if let report { ShareLink(item: report) }
+                if let report {
+                    ShareLink(
+                        item: BenchmarkReportFile(url: report),
+                        preview: SharePreview(
+                            "Benchmark results",
+                            image: Image(systemName: "doc.text")
+                        )
+                    ) {
+                        Label("Export results JSON", systemImage: "square.and.arrow.up")
+                    }
+                }
             }
             if let latency {
-                Text(String(format: "%.0f ms per frame on CPU", latency))
+                Text(String(format: "%.0f ms per frame", latency))
+                    .monospacedDigit()
+            }
+            if let meanIoU {
+                Text(String(format: isGroundTruth ? "%.4f mean region IoU vs. DAVIS ground truth"
+                                                       : "%.4f mean mask IoU vs. PyTorch", meanIoU))
                     .monospacedDigit()
             }
             if let error { Text(error).foregroundStyle(.red) }
@@ -44,28 +82,34 @@ struct TrackingDemoView: View {
         .frame(maxHeight: .infinity)
         .fullScreenCover(isPresented: $live) {
             NavigationStack {
-                LiveTrackingView()
+                LiveTrackingView(cadence: cadence, compute: compute)
                     .navigationTitle("Live tracking")
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { live = false } } }
             }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.folder]) { result in
             switch result {
-            case .success(let url): start(benchmark: url)
+            case .success(let url): start(benchmark: url, mode: importMode)
             case .failure(let failure): error = failure.localizedDescription
             }
         }
         .onDisappear { task?.cancel() }
     }
 
-    private func start(benchmark: URL? = nil) {
+    private func start(benchmark: URL? = nil, mode: String = "demo") {
         guard let resources = benchmark ?? Bundle.main.resourceURL else { return }
         frame = nil
         frameIndex = 0
         latency = nil
+        meanIoU = nil
+        isGroundTruth = mode == "davis"
         error = nil
         report = nil
-        totalFrames = benchmark == nil ? TrackingFixture.demo.frameCount : 330
+        totalFrames = mode == "lvos" ? 330 : TrackingFixture.demo.frameCount
+        // Keep the official LVOS timing run on the Stage 1 schedule.
+        let runCadence = mode == "lvos" ? .everyFrame : cadence
+        let runCompute = compute
+        let startedAt = Date()
         let os = UIDevice.current.systemVersion
         let device = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? Self.hardware()
         task = Task.detached(priority: .userInitiated) {
@@ -76,39 +120,70 @@ struct TrackingDemoView: View {
                 if benchmark != nil {
                     let data = try Data(contentsOf: resources.appendingPathComponent("benchmark.json"))
                     fixture = try JSONDecoder().decode(TrackingFixture.self, from: data)
-                    guard fixture.clip == "KPDIQo5u", fixture.frameCount == 330,
+                    let validDataset = mode == "lvos"
+                        ? fixture.clip == "KPDIQo5u" && fixture.frameCount == 330
+                        : fixture.dataset == "davis" && (2...330).contains(fixture.frameCount)
+                            && (1...3).contains(fixture.objectCount ?? 0)
+                    guard validDataset,
                           [fixture.width, fixture.height, fixture.trackerWidth, fixture.trackerHeight,
                            fixture.gridHeight, fixture.gridWidth, fixture.dinoRows, fixture.dinoCols,
                            fixture.refinerWidth, fixture.refinerHeight].allSatisfy({ $0 > 0 && $0 <= 4096 })
-                    else { throw TrackingReplayError.invalid("Select the prepared 330-frame KPDIQo5u folder.") }
+                    else { throw TrackingReplayError.invalid("Select a prepared \(mode.uppercased()) benchmark folder.") }
                 } else { fixture = .demo }
-                let warmup = benchmark == nil ? 0 : 10
-                let (initialization, timings) = try await TrackingReplay(resources: resources, fixture: fixture)
-                    .run(warmup: warmup) { index, rgb, labels in
+                let runFrameCount = fixture.frameCount
+                await MainActor.run { totalFrames = runFrameCount }
+                var evaluation: DemoEvaluation?
+                if mode == "demo" {
+                    evaluation = try DemoEvaluation(resources: resources, fixture: fixture, cadence: runCadence)
+                } else if mode == "davis" {
+                    evaluation = try DemoEvaluation(groundTruth: resources.appendingPathComponent("GroundTruth.bin"),
+                                                    fixture: fixture)
+                }
+                let warmup = mode == "lvos" ? 10 : 0
+                var initializationProfile: TrackingInitialization?
+                var frameStages: [TrackingFrameProfile] = []
+                let replay = TrackingReplay(resources: resources, fixture: fixture, compute: runCompute)
+                let (initialization, timings) = try await replay.run(warmup: warmup, cadence: runCadence,
+                         onInitialization: { initializationProfile = $0 },
+                         onStageTiming: { frameStages.append($0) }) { index, rgb, labels in
+                    evaluation?.record(frame: index, labels: labels)
                     let image = Self.overlay(rgb: rgb, labels: labels)
                     await MainActor.run {
                         frame = image
                         frameIndex = index
                     }
                 }
-                let sorted = timings.sorted()
-                let middle = sorted.count / 2
-                let median = sorted.count.isMultiple(of: 2) ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
-                let mean = timings.reduce(0, +) / Double(timings.count)
-                let values: [String: Any] = [
+                let timing = TrackingBenchmarkReport.timing(timings)
+                var values: [String: Any] = [
                     "clip": fixture.clip, "configuration": "deaott__efficientvit_sam_l0",
-                    "device": device, "iOS": os, "precision": "FP32", "computeUnits": "CPU only",
-                    "width": fixture.width, "height": fixture.height, "objects": 3, "warmupSteps": warmup,
-                    "seedInitializationMs": initialization, "timedFrames": timings.count,
-                    "meanMs": mean, "medianMs": median,
-                    "p90Ms": sorted[Int(ceil(Double(sorted.count) * 0.9)) - 1],
-                    "perFrameMs": timings, "framePreprocessingTimed": false,
+                    "device": device, "iOS": os, "precision": "FP32", "computeUnits": runCompute.rawValue,
+                    "buildConfiguration": TrackingBenchmarkReport.buildConfiguration,
+                    "mode": mode,
+                    "width": fixture.width, "height": fixture.height, "objects": fixture.objectCount ?? 3, "warmupSteps": warmup,
+                    "refinementInterval": runCadence.rawValue, "skippedFramePolicy": "tracker_only",
+                    "seedInitializationMs": initialization, "framePreprocessingTimed": false,
                     "referenceSeedComputedOnDevice": false
                 ]
-                let url = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("benchmark-\(fixture.clip)-\(UUID()).json")
-                try JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys]).write(to: url)
-                await MainActor.run { latency = mean; report = url }
+                values.merge(timing) { _, measured in measured }
+                if let profile = initializationProfile {
+                    values["initialization"] = [
+                        "modelLoadMs": profile.modelLoadMs,
+                        "seedStageMs": profile.seedStageMs,
+                        "totalSeedMs": profile.totalSeedMs,
+                        "seedWasWarmedUp": warmup > 0
+                    ] as [String: Any]
+                }
+                values["trackingStageTiming"] = TrackingBenchmarkReport.stageTiming(frameStages)
+                let result = try evaluation?.report()
+                if let result { values[mode == "davis" ? "accuracy" : "parity"] = result.json }
+                if mode == "demo" {
+                    values["trackerReferenceProbe"] = try replay.benchmarkReferenceInitialization()
+                }
+                let displayedIoU = result?.meanIoU
+                let url = try TrackingBenchmarkReport.write(values, prefix: mode,
+                                                            startedAt: startedAt)
+                let mean = timing["meanMs"] as? Double
+                await MainActor.run { latency = mean; meanIoU = displayedIoU; report = url }
             } catch is CancellationError {
                 // Stop preserves the last completed frame.
             } catch let failure {
@@ -118,7 +193,7 @@ struct TrackingDemoView: View {
         }
     }
 
-    private nonisolated static func hardware() -> String {
+    nonisolated static func hardware() -> String {
         var system = utsname()
         uname(&system)
         return withUnsafeBytes(of: &system.machine) { bytes in

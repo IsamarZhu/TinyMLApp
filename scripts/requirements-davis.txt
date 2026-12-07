@@ -1,0 +1,10 @@
+torch==2.7.0
+torchvision==0.22.0
+coremltools==9.0
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pillow
+timm==1.0.31
+segment-anything-hq==0.3
+transformers==4.57.6
+gdown>=5.2,<6

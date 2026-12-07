@@ -68,7 +68,122 @@ DAVIS use separate prepared folders that you copy to the phone. Select the
 folder containing `benchmark.json`. Use `KPDIQo5u-benchmark` for the 330-frame LVOS timing run or
 `DAVIS-blackswan-benchmark` for the DAVIS latency and ground-truth IoU run.
 These fixtures require preprocessed tensors and matching Core ML packages.
-Ask for the prepared folder if you only have the raw dataset or a video.
+
+For DAVIS, get the prepared `DAVIS-blackswan-benchmark.zip` from the project
+maintainer if it is available. In Files, tap the ZIP to extract it, then import the
+extracted `DAVIS-blackswan-benchmark` folder. The optional benchmark stays outside
+the Xcode project and the normal asset install.
+
+#### Build the DAVIS fixture from a clean checkout
+
+Run every command below on a Mac from the **TinyMLApp repo root**. Use
+Python 3.11, Xcode, and a few gigabytes of free disk space for the Python
+environment, downloads, and generated files. The pinned LightHQ-SMem checkout
+supplies the PyTorch pipeline. The fixture uses the 50-frame, 854 × 480
+`blackswan` sequence from the DAVIS 2017 validation split.
+
+```text
+parent-folder/
+├── TinyMLApp/     ← run all commands here
+└── LightHQ-SMem/ ← model code used during preparation
+```
+
+The `../LightHQ-SMem` destination puts the checkout alongside TinyMLApp,
+outside the app repo. If that sibling checkout already exists, skip the
+`git clone` line and use the pinned revision below.
+
+```sh
+git clone https://github.com/eunicechoi04/LightHQ-SMem.git ../LightHQ-SMem
+git -C ../LightHQ-SMem checkout --detach b616a2e6400963cda17c8bc1d5d090cc9a24e899
+python3.11 -m venv .venv-davis
+.venv-davis/bin/python -m pip install -r scripts/requirements-davis.txt
+.venv-davis/bin/python scripts/download_davis_blackswan.py .benchmark-data/DAVIS-blackswan &&
+.venv-davis/bin/python scripts/prepare_davis_benchmark.py \
+  --davis-root .benchmark-data/DAVIS-blackswan \
+  .benchmark-data/DAVIS-blackswan-benchmark
+```
+
+If your LightHQ-SMem checkout is elsewhere, use that checkout at the pinned
+revision and skip the two Git commands above. Run the environment setup and
+DAVIS download commands from TinyMLApp, then use this preparation command:
+
+```sh
+.venv-davis/bin/python scripts/prepare_davis_benchmark.py \
+  --hqsmem-repo "/path/to/LightHQ-SMem" \
+  --davis-root .benchmark-data/DAVIS-blackswan \
+  .benchmark-data/DAVIS-blackswan-benchmark
+```
+
+The first script downloads the [official DAVIS 2017 TrainVal 480p archive](https://davischallenge.org/davis2017/code.html)
+(about 794 MiB) using macOS curl with certificate verification. It keeps the 50
+`blackswan` images, their masks, and the validation split. To use an official ZIP
+you already downloaded, run:
+
+```sh
+.venv-davis/bin/python scripts/download_davis_blackswan.py \
+  --archive "/path/to/DAVIS-2017-trainval-480p.zip" \
+  .benchmark-data/DAVIS-blackswan
+```
+
+The preparation script downloads missing DeAOT-T, EfficientViT-SAM L0, and
+DINOv2-S checkpoints into `.benchmark-data/weights/` and verifies them against
+their SHA-256 checksums. Use `--weights /path/to/weights` to reuse another
+checkpoint directory. It writes the five FP32 Core ML packages, preprocessed
+tensors, tracker seed, ground-truth masks, and `benchmark.json` to
+`.benchmark-data/DAVIS-blackswan-benchmark`. The finished folder is about
+787 MiB. Both `.benchmark-data/` and `.venv-davis/` are Git-ignored.
+
+#### Resume after a setup error
+
+- `CERTIFICATE_VERIFY_FAILED` during the DAVIS download usually means you
+  ran the older Python downloader. Use the current script, which uses curl
+  and the macOS trust store. You can also download the archive in your browser
+  and use the `--archive` command above.
+- A missing `ImageSets/2017/val.txt` means the source download or extraction
+  did not finish, or `--davis-root` points to the wrong folder. Once the
+  downloader reports that it extracted 50 frames and masks, rerun only the
+  preparation command. It reuses verified checkpoints from earlier attempts.
+- If a command reports `Output already exists`, reuse the completed folder
+  or give the command a new output path. If the app cannot find
+  `benchmark.json`, select the generated benchmark folder in Files.
+  The raw `DAVIS-blackswan` folder is input to the Mac preparation script.
+
+#### Run and export the iPhone benchmark
+
+1. Install the app's regular assets using [Download models and demo data](#download-models-and-demo-data).
+   Open `TinyMLApp.xcodeproj` in Xcode, use the `TinyMLApp` scheme, and set
+   the Run build configuration to **Release** for timing comparisons. Follow
+   [the app setup steps](#set-up-app) for signing and Developer Mode, then run
+   on the iPhone.
+2. Copy the whole `.benchmark-data/DAVIS-blackswan-benchmark` folder to iCloud
+   Drive or another location in Files. If transferring a ZIP, keep the top-level
+   folder in it and extract it in Files.
+3. In **EfficientViT-SAM + DeAOT-T**, choose the compute units and refinement
+   schedule, then tap **Import DAVIS benchmark**. For a baseline run, use
+   **CPU only**, **Every frame**, and leave **Pre-warm models (test)** off.
+   Select the folder that contains `benchmark.json`.
+4. After the run, tap **Export results JSON** and save the
+   `davis-YYYY-MM-DD_HH-mm-ss.json` report. A complete `blackswan` run reports
+   `timedFrames: 49` and `accuracy.evaluatedFrames: 49`. Frame zero seeds
+   the tracker and is excluded from both counts.
+
+The fixture stores the image tensors produced by the LightHQ-SMem PyTorch
+preprocessors for DeAOT-T, DINOv2-S, and EfficientViT-SAM L0. The iPhone feeds
+those tensors to the corresponding Core ML models and starts from the
+first-frame tracker memory computed by PyTorch. From frame 1 onward, Swift
+updates tracker memory and builds refiner box prompts from the iPhone's own
+predictions. The image tensors and initial memory match the PyTorch inputs,
+and differences in predictions can affect later prompts and tracker memory.
+
+The fixture omits display RGB frames, so the app shows progress without a
+video preview during DAVIS replay. It scores the predicted masks against
+the included DAVIS ground-truth masks outside the frame timer.
+
+Use `meanMs` for mean tracking latency in milliseconds per frame and
+`accuracy.meanObjectIoU` for region IoU against DAVIS ground truth. For timing
+comparisons, keep the clip, build configuration, refinement interval, and
+prewarm setting the same. The JSON records these settings alongside the device,
+iOS version, and compute units.
 
 ### Upload assets to Google Drive (maintainer)
 

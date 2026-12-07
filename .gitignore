@@ -79,6 +79,8 @@ build/
 /asset-uploads/
 /.asset-cache/
 /.venv-assets/
+/.venv-davis/
+/.benchmark-data/
 
 # Python bytecode
 __pycache__/

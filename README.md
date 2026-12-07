@@ -14,19 +14,61 @@ python3 -m venv .venv-assets
 .venv-assets/bin/python scripts/assets.py download
 ```
 
-This restores complete model packages and tracking data to the paths expected by Xcode.
-Downloads are verified against SHA-256 checksums in `assets-manifest.json`.
-Existing asset folders are preserved unless you pass `--force`.
+### What the asset script does
+
+[`scripts/assets.py`](scripts/assets.py) sets up the files Xcode bundles with the app.
+
+- `download` installs the complete Core ML model packages and the preprocessed inputs
+  for the bundled 45-frame tracking demo. It reads the Drive URLs and expected
+  paths from [`assets-manifest.json`](assets-manifest.json), reuses verified ZIPs
+  in `.asset-cache/`, and checks each archive's SHA-256 before extracting it.
+- `download --demo-only` installs the replay inputs if the demo folder is missing.
+  If the inputs are already present, it repairs missing PyTorch comparison files
+  from [`scripts/demo-references.zip`](scripts/demo-references.zip). Those files
+  let the app report mask IoU against PyTorch for both refinement schedules.
+- `pack` creates the Drive ZIPs from local assets and updates the manifest with
+  their checksums, sizes, and install paths. The maintainer uploads the ZIPs to
+  Drive separately.
+
 Add `--include-conversion` to also download the models used by the conversion scripts:
 
 ```sh
 .venv-assets/bin/python scripts/assets.py download --include-conversion
 ```
 
-To replace asset folders in an existing checkout, add `--force`.
-Alternatively, download the ZIP files from Drive and extract them at the repository
-root; each archive already contains the correct folder structure. Then open the
-Xcode project and build.
+If the model folders already exist, use `--demo-only` to repair just the replay.
+Use `--force` when you want the script to replace existing asset folders.
+You can also extract the Drive ZIPs at the repository root, then run the demo
+repair command below before building in Xcode.
+
+### Repair the bundled video demo
+
+If **Run demo** reports a missing `DemoReferenceMetadata.json`, update your
+checkout and run this from the repository root on your Mac:
+
+```sh
+.venv-assets/bin/python scripts/assets.py download --demo-only
+```
+
+The original `tracking-demo.zip` contains the 45-frame replay inputs. This command
+adds the PyTorch metadata and mask references for both refinement schedules
+from `scripts/demo-references.zip`. It keeps existing frame tensors and model
+packages. If you already extracted the Drive ZIP by hand, you can run the same
+command with `python3` and skip installing `gdown`. Rebuild in Xcode and reinstall
+the app to bundle the new files on your phone.
+
+**Live camera tracking** and the **Light HQ-SAM benchmark** use their own inputs,
+so they can run before the bundled video demo is ready.
+
+### Run LVOS or DAVIS on iPhone
+
+In **EfficientViT-SAM + DeAOT-T**, **Import LVOS benchmark** and **Import DAVIS
+benchmark** open Files. The asset script sets up the bundled demo. LVOS and
+DAVIS use separate prepared folders that you copy to the phone. Select the
+folder containing `benchmark.json`. Use `KPDIQo5u-benchmark` for the 330-frame LVOS timing run or
+`DAVIS-blackswan-benchmark` for the DAVIS latency and ground-truth IoU run.
+These fixtures require preprocessed tensors and matching Core ML packages.
+Ask for the prepared folder if you only have the raw dataset or a video.
 
 ### Upload assets to Google Drive (maintainer)
 

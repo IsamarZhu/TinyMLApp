@@ -123,13 +123,17 @@ nonisolated struct TrackingReplay: Sendable {
         let features: [[Float]]
     }
 
-    private func data(_ name: String) throws -> Data {
+    static func resourceURL(_ name: String, in resources: URL) -> URL? {
         let direct = resources.appendingPathComponent(name)
         let nested = resources.appendingPathComponent("TrackingDemo").appendingPathComponent(name)
-        for url in [nested, direct] where FileManager.default.fileExists(atPath: url.path) {
-            return try Data(contentsOf: url)
+        return [nested, direct].first { FileManager.default.fileExists(atPath: $0.path) }
+    }
+
+    private func data(_ name: String) throws -> Data {
+        guard let url = Self.resourceURL(name, in: resources) else {
+            throw TrackingReplayError.missing(name)
         }
-        throw TrackingReplayError.missing(name)
+        return try Data(contentsOf: url)
     }
 
     private func floats(_ name: String) throws -> [Float] {

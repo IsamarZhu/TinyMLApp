@@ -12,6 +12,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets-manifest.json"
+DEMO_ARCHIVE = "tracking-demo.zip"
+DEMO_REFERENCES = ("DemoReferenceMetadata.json", "DemoReferenceEvery1.bin", "DemoReferenceEvery3.bin")
 
 
 def sha256(path):
@@ -86,11 +88,30 @@ def install_archive(item, cache, force):
     print(f"Installed {item['name']}")
 
 
+def install_demo(item, cache, force):
+    demo = ROOT / item["paths"][0]
+    if force or not demo.exists():
+        install_archive(item, cache, force)
+    if not all((demo / name).is_file() for name in ("labels.bin", "tracker_44.bin", "refiner_44.bin")):
+        raise ValueError("Demo inputs are incomplete. Run download --demo-only --force to restore them.")
+    if all((demo / name).is_file() for name in DEMO_REFERENCES):
+        return
+
+    # The original Drive ZIP predates comparison against PyTorch.
+    with zipfile.ZipFile(ROOT / "scripts/demo-references.zip") as archive:
+        files = {name: archive.read(name) for name in DEMO_REFERENCES}
+    for name, content in files.items():
+        (demo / name).write_bytes(content)
+    print("Installed bundled demo PyTorch references")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["pack", "download"])
     parser.add_argument("--force", action="store_true", help="Replace existing asset folders")
-    parser.add_argument("--include-conversion", action="store_true", help="Also install conversion models")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--include-conversion", action="store_true", help="Also install conversion models")
+    scope.add_argument("--demo-only", action="store_true", help="Install or repair only the bundled replay")
     args = parser.parse_args()
     if args.command == "pack":
         pack()
@@ -99,9 +120,11 @@ def main():
     cache = ROOT / ".asset-cache"
     cache.mkdir(exist_ok=True)
     for item in manifest["archives"]:
-        if item["name"] == "conversion-models.zip" and not args.include_conversion:
-            continue
-        install_archive(item, cache, args.force)
+        name = item["name"]
+        if name == DEMO_ARCHIVE:
+            install_demo(item, cache, args.force)
+        elif not args.demo_only and (name != "conversion-models.zip" or args.include_conversion):
+            install_archive(item, cache, args.force)
 
 
 if __name__ == "__main__":

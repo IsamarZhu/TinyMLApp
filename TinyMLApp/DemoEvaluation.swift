@@ -28,9 +28,15 @@ nonisolated struct DemoEvaluation {
     private var frames: [FrameScore] = []
 
     init(resources: URL, fixture: TrackingFixture, cadence: RefinementCadence) throws {
-        let reference = try JSONDecoder().decode(
-            Reference.self, from: Data(contentsOf: resources.appendingPathComponent("DemoReferenceMetadata.json"))
-        )
+        let maskName = "DemoReferenceEvery\(cadence.rawValue).bin"
+        guard let metadataURL = TrackingReplay.resourceURL("DemoReferenceMetadata.json", in: resources),
+              let masksURL = TrackingReplay.resourceURL(maskName, in: resources) else {
+            throw TrackingReplayError.invalid(
+                "The demo needs its PyTorch comparison files. On your Mac, follow the README’s "
+                + "demo repair steps, then rebuild and reinstall the app."
+            )
+        }
+        let reference = try JSONDecoder().decode(Reference.self, from: Data(contentsOf: metadataURL))
         self.reference = reference
         evaluatedFrames = reference.evaluatedFrames
         objectCount = 3
@@ -41,8 +47,7 @@ nonisolated struct DemoEvaluation {
               reference.refinementIntervals.contains(interval) else {
             throw TrackingReplayError.invalid("PyTorch references do not match the demo and refinement cadence.")
         }
-        masks = try Data(contentsOf: resources.appendingPathComponent("DemoReferenceEvery\(interval).bin"),
-                         options: .mappedIfSafe)
+        masks = try Data(contentsOf: masksURL, options: .mappedIfSafe)
         guard masks.count == reference.evaluatedFrames * pixels else {
             throw TrackingReplayError.invalid("The PyTorch reference masks have an unexpected size.")
         }

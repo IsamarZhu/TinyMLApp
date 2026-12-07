@@ -52,8 +52,8 @@ struct TrackingDemoView: View {
                 .accessibilityLabel("Demo and live refinement cadence")
                 Button("Run demo", systemImage: "play.fill", action: { start() })
                     .buttonStyle(.borderedProminent)
-                Button("Run LVOS benchmark", systemImage: "folder") { importMode = "lvos"; importing = true }
-                Button("Run DAVIS benchmark", systemImage: "folder") { importMode = "davis"; importing = true }
+                Button("Import LVOS benchmark", systemImage: "folder") { importMode = "lvos"; importing = true }
+                Button("Import DAVIS benchmark", systemImage: "folder") { importMode = "davis"; importing = true }
                 Button("Live camera tracking", systemImage: "video") { live = true }
                 if let report {
                     ShareLink(
@@ -118,8 +118,13 @@ struct TrackingDemoView: View {
             do {
                 let fixture: TrackingFixture
                 if benchmark != nil {
-                    let data = try Data(contentsOf: resources.appendingPathComponent("benchmark.json"))
-                    fixture = try JSONDecoder().decode(TrackingFixture.self, from: data)
+                    let manifest = resources.appendingPathComponent("benchmark.json")
+                    guard FileManager.default.fileExists(atPath: manifest.path) else {
+                        throw TrackingReplayError.invalid(
+                            "Select the prepared \(mode.uppercased()) folder containing benchmark.json."
+                        )
+                    }
+                    fixture = try JSONDecoder().decode(TrackingFixture.self, from: Data(contentsOf: manifest))
                     let validDataset = mode == "lvos"
                         ? fixture.clip == "KPDIQo5u" && fixture.frameCount == 330
                         : fixture.dataset == "davis" && (2...330).contains(fixture.frameCount)

@@ -355,6 +355,8 @@ struct LiveTrackingView: View {
                         "device": device, "iOS": os, "precision": "FP32", "computeUnits": compute.rawValue,
                         "buildConfiguration": TrackingBenchmarkReport.buildConfiguration,
                         "width": TrackingFixture.demo.width, "height": TrackingFixture.demo.height,
+                        "trackerWidth": TrackingFixture.demo.trackerWidth, "trackerHeight": TrackingFixture.demo.trackerHeight,
+                        "benchmarkFrameLimit": benchmarkLimit,
                         "objects": boxes.count, "warmupSteps": 0, "prewarmPasses": prewarmPasses,
                         "refinementInterval": cadence.rawValue, "skippedFramePolicy": "tracker_only",
                         "seedInitializationMs": initialization, "framePreprocessingTimed": true,

@@ -182,8 +182,17 @@ the included DAVIS ground-truth masks outside the frame timer.
 Use `meanMs` for mean tracking latency in milliseconds per frame and
 `accuracy.meanObjectIoU` for region IoU against DAVIS ground truth. For timing
 comparisons, keep the clip, build configuration, refinement interval, and
-prewarm setting the same. The JSON records these settings alongside the device,
-iOS version, and compute units.
+prewarm setting the same. The JSON's `runSettings` section groups the model
+names, model source, requested Core ML compute units, build and device details,
+input sizes, refinement interval, warmup steps, and prewarm status and pass
+count. The same section appears in new demo, DAVIS, LVOS, and live exports.
+
+`frameSelection` records how input frames enter tracking. Replays process every
+frame in the fixture, and live tracking uses the latest available camera frame.
+`refinementInterval` is separate. At an interval of 3, DeAOT still tracks every
+selected frame and runs DINO and EfficientViT-SAM every third frame. The other
+frames use the tracker-only policy. Existing top-level JSON fields remain
+available for benchmark analysis scripts.
 
 ### Upload assets to Google Drive (maintainer)
 

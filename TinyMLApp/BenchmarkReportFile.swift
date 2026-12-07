@@ -35,9 +35,34 @@ nonisolated enum TrackingBenchmarkReport {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(name)
-        try JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys])
+        var report = values
+        report["runSettings"] = runSettings(values, mode: prefix, startedAt: startedAt)
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
             .write(to: url, options: .atomic)
         return url
+    }
+
+    private static func runSettings(_ values: [String: Any], mode: String, startedAt: Date) -> [String: Any] {
+        let keys: Set<String> = [
+            "mode", "clip", "configuration", "device", "iOS", "buildConfiguration", "precision",
+            "computeUnits", "width", "height", "trackerWidth", "trackerHeight", "objects",
+            "fixtureFrameCount", "benchmarkFrameLimit", "refinementInterval", "skippedFramePolicy",
+            "warmupSteps", "prewarmPasses", "framePreprocessingTimed", "referenceSeedComputedOnDevice"
+        ]
+        let live = mode == "live"
+        var settings = values.filter { keys.contains($0.key) }
+        settings["startedAt"] = ISO8601DateFormatter().string(from: startedAt)
+        settings["models"] = [
+            "tracker": "DeAOT-T", "refiner": "EfficientViT-SAM L0", "appearance": "DINOv2-S"
+        ]
+        settings["modelSource"] = live || mode == "demo" ? "app_bundle" : "imported_fixture"
+        settings["frameSelection"] = live ? "latest_available_camera_frame" : "every_fixture_frame"
+        settings["prewarmEnabled"] = (values["prewarmPasses"] as? Int ?? 0) > 0
+        if let interval = values["refinementInterval"] as? Int,
+           let cadence = RefinementCadence(rawValue: interval) {
+            settings["refinementSchedule"] = cadence.title
+        }
+        return settings
     }
 
     static func stageTiming(_ frames: [TrackingFrameProfile]) -> [String: Any]? {

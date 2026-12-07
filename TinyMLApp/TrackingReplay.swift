@@ -1,3 +1,4 @@
+import Accelerate
 import CoreML
 import Foundation
 import os
@@ -109,6 +110,66 @@ nonisolated private struct ModelStepTiming {
     }
 }
 
+/// Maps SAM's 256x256 low-resolution mask logits straight to frame pixels.
+///
+/// SAM's postprocessing (and the earlier Swift port) resizes 256x256 -> 1024x1024 (the padded
+/// square), crops the top-left refinerHeight x refinerWidth image region, then resizes that to the
+/// frame. Every step is bilinear (align_corners=False) and works on rows and columns separately,
+/// so the whole chain is fixed per-axis weights: frame = rows (H x k) * logits (k x 256) * columns^T.
+/// Only the first k logit rows can reach the frame; the rest cover SAM's padding.
+nonisolated struct SAMMaskResize: Sendable {
+    let height, width, rowsUsed: Int
+    let rows: [Float]      // height x rowsUsed
+    let columnsT: [Float]  // 256 x width
+
+    init(frameHeight: Int, frameWidth: Int, refinerHeight: Int, refinerWidth: Int) {
+        let rowChain = Self.multiply(Self.bilinear(from: refinerHeight, to: frameHeight), frameHeight, refinerHeight,
+                                     Array(Self.bilinear(from: 256, to: 1024).prefix(refinerHeight * 256)), 256)
+        let columnChain = Self.multiply(Self.bilinear(from: refinerWidth, to: frameWidth), frameWidth, refinerWidth,
+                                        Array(Self.bilinear(from: 256, to: 1024).prefix(refinerWidth * 256)), 256)
+        // Trim logit rows that never receive weight (SAM's bottom padding).
+        var used = 0
+        for row in 0..<frameHeight {
+            for column in 0..<256 where rowChain[row * 256 + column] != 0 { used = max(used, column + 1) }
+        }
+        height = frameHeight
+        width = frameWidth
+        rowsUsed = used
+        rows = (0..<frameHeight).flatMap { rowChain[($0 * 256)..<($0 * 256 + used)] }
+        columnsT = (0..<256).flatMap { column in (0..<frameWidth).map { columnChain[$0 * 256 + column] } }
+    }
+
+    /// Thresholded frame mask for the 256x256 logits starting at `offset`.
+    func mask(_ logits: [Float], offset: Int) -> [Bool] {
+        var partial = [Float](repeating: 0, count: height * 256)
+        var frame = [Float](repeating: 0, count: height * width)
+        logits.withUnsafeBufferPointer { source in
+            vDSP_mmul(rows, 1, source.baseAddress! + offset, 1, &partial, 1,
+                      vDSP_Length(height), 256, vDSP_Length(rowsUsed))
+        }
+        vDSP_mmul(partial, 1, columnsT, 1, &frame, 1, vDSP_Length(height), vDSP_Length(width), 256)
+        return frame.map { $0 > 0 }
+    }
+
+    /// Bilinear resize weights (align_corners=False), `to` x `from`, row-major.
+    static func bilinear(from: Int, to: Int) -> [Float] {
+        var weights = [Float](repeating: 0, count: to * from)
+        for index in 0..<to {
+            let location = max(0, (Float(index) + 0.5) * Float(from) / Float(to) - 0.5)
+            let base = Int(location), next = min(base + 1, from - 1), fraction = location - Float(base)
+            weights[index * from + base] += 1 - fraction
+            weights[index * from + next] += fraction
+        }
+        return weights
+    }
+
+    private static func multiply(_ a: [Float], _ m: Int, _ p: Int, _ b: [Float], _ n: Int) -> [Float] {
+        var result = [Float](repeating: 0, count: m * n)
+        vDSP_mmul(a, 1, b, 1, &result, 1, vDSP_Length(m), vDSP_Length(n), vDSP_Length(p))
+        return result
+    }
+}
+
 // Matches the repository's 640-wide, three-object benchmark fixture.
 nonisolated struct TrackingReplay: Sendable {
     let fixture: TrackingFixture
@@ -118,11 +179,14 @@ nonisolated struct TrackingReplay: Sendable {
     private let names = ["k", "v", "id"]
     let resources: URL
     let compute: TrackingCompute
+    private let maskResize: SAMMaskResize
 
     init(resources: URL, fixture: TrackingFixture = .demo, compute: TrackingCompute = .cpu) {
         self.resources = resources
         self.fixture = fixture
         self.compute = compute
+        maskResize = SAMMaskResize(frameHeight: fixture.height, frameWidth: fixture.width,
+                                   refinerHeight: fixture.refinerHeight, refinerWidth: fixture.refinerWidth)
     }
 
     private struct Entry {
@@ -621,10 +685,7 @@ nonisolated struct TrackingReplay: Sendable {
     }
 
     private func proposalMask(_ logits: [Float], slot: Int, candidate: Int) -> [Bool] {
-        let enlarged = resize(logits, from: (256, 256), to: (1024, 1024),
-                              offset: (slot * 3 + candidate) * 256 * 256, aligned: false)
-        return resize(enlarged, from: (fixture.refinerHeight, fixture.refinerWidth),
-                      to: (fixture.height, fixture.width), offset: 0, aligned: false).map { $0 > 0 }
+        maskResize.mask(logits, offset: (slot * 3 + candidate) * 256 * 256)
     }
 
     private func refine(_ coarse: [UInt8], _ scores: [[Float]], _ tokens: [Float],

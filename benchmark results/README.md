@@ -36,6 +36,24 @@ The gap between that run and the CPU + Neural Engine run compares two
 requested compute settings. The exports do not identify the hardware Core ML
 used for individual operations.
 
+### Why the FP32 IoU differs between phones
+
+Both phones were scored against the same saved FP32 PyTorch masks. Nearly the
+entire mean IoU gap comes from object 2 on frames 4 and 6. The iPhone 13 Pro
+matched the reference exactly on both frames. The iPhone 17 Pro Max label
+maps had 35 and 44 differing pixels on those frames, respectively. Prewarming
+left the iPhone 17 Pro Max's IoU unchanged.
+
+Small numerical differences can flip pixel labels or change which candidate
+mask wins when scores are close. A few dozen pixels can move the IoU of a
+small object because IoU divides the overlapping area by the union of the
+two masks. The exported overlap counts show where the masks differ. They
+cannot identify which model stage caused the difference.
+
+The demo measures agreement with PyTorch. On DAVIS, both phones scored
+0.9578 mean region IoU against the dataset's ground-truth masks in the
+matched FP32 runs.
+
 ## DAVIS replay
 
 The `blackswan` fixture runs at 854 × 480 with one tracked object and 49 timed

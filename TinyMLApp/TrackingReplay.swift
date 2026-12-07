@@ -1,5 +1,9 @@
 import CoreML
 import Foundation
+import os
+
+/// Stage intervals for Instruments (Points of Interest track). Pair with the Core ML instrument.
+nonisolated let trackingSignposter = OSSignposter(subsystem: "TinyMLApp.Tracking", category: .pointsOfInterest)
 
 enum TrackingReplayError: LocalizedError {
     case missing(String)
@@ -75,6 +79,8 @@ nonisolated struct TrackingInitialization: Sendable {
     let modelLoadMs: [String: Double]
     let seedStageMs: [String: Double]
     let totalSeedMs: Double
+    /// Per-model pre-warm prediction times, one entry per pass. Empty when pre-warming is off.
+    var prewarmMs: [String: [Double]] = [:]
 }
 
 nonisolated struct TrackingFrameProfile: Sendable {
@@ -92,11 +98,13 @@ nonisolated private struct ModelStepTiming {
         if enabled { milliseconds[name] = value }
     }
 
-    mutating func measure<T>(_ name: String, _ work: () throws -> T) rethrows -> T {
+    mutating func measure<T>(_ name: StaticString, _ work: () throws -> T) rethrows -> T {
+        let interval = trackingSignposter.beginInterval(name)
+        defer { trackingSignposter.endInterval(name, interval) }
         guard enabled else { return try work() }
         let start = ProcessInfo.processInfo.systemUptime
         let result = try work()
-        milliseconds[name] = 1000 * (ProcessInfo.processInfo.systemUptime - start)
+        milliseconds["\(name)"] = 1000 * (ProcessInfo.processInfo.systemUptime - start)
         return result
     }
 }
@@ -239,12 +247,74 @@ nonisolated struct TrackingReplay: Sendable {
         return (spatialMemory(current), long)
     }
 
-    func run(warmup: Int = 0, cadence: RefinementCadence = .everyFrame, firstFrame: Data? = nil, boxes: [CGRect] = [],
+    /// Runs each model on zero-filled inputs with the shapes the first tracking steps use, so Core ML's
+    /// one-time per-shape setup happens here instead of inside frame 1. Values don't matter; shapes do.
+    /// The tracker step is warmed at one and two long-term memory frames (the seed, and the first write).
+    private func prewarm(passes: Int, tracker: MLModel, writer: MLModel, encoder: MLModel, decoder: MLModel,
+                         appearance: MLModel, reference: MLModel?) throws -> [String: [Double]] {
+        func zeros(_ shape: [Int]) throws -> MLMultiArray {
+            try array([Float](repeating: 0, count: shape.reduce(1, *)), shape)
+        }
+        let trackerImage = try zeros([1, 3, fixture.trackerHeight, fixture.trackerWidth])
+        let oneHot = try zeros([1, 11, fixture.trackerHeight, fixture.trackerWidth])
+        let refinerImage = try zeros([1, 3, 512, 512])
+        let dinoImage = try zeros([1, 3, fixture.dinoRows * 14, fixture.dinoCols * 14])
+        // The decoder always receives three boxes (unused slots repeat the last box).
+        let boxes = try array(Array(repeating: [Float(0), 0, 64, 64], count: 3).flatMap { $0 }, [3, 4])
+        // Every grid cell belongs to exactly one object (background included), so the seed's
+        // long-term memory holds `grid` tokens, and each long-term write adds another `grid`.
+        let stepInputs: [(String, [String: MLMultiArray])] = try [1, 2].map { frames in
+            var inputs = ["image": trackerImage]
+            for (channel, name) in ["k", "v", "id_v"].enumerated() {
+                inputs["long_" + name] = try zeros([frames * grid, 1, channels[channel]])
+                inputs["short_" + name] = try zeros([1, channels[channel], fixture.gridHeight, fixture.gridWidth])
+            }
+            return (frames == 1 ? "trackerStep" : "trackerStepLongMemory\(frames)x", inputs)
+        }
+        var times: [String: [Double]] = [:]
+        func timed(_ name: String, _ work: () throws -> MLFeatureProvider) throws -> MLFeatureProvider {
+            let interval = trackingSignposter.beginInterval("prewarm", "\(name)")
+            defer { trackingSignposter.endInterval("prewarm", interval) }
+            let start = ProcessInfo.processInfo.systemUptime
+            let result = try work()
+            times[name, default: []].append(1000 * (ProcessInfo.processInfo.systemUptime - start))
+            return result
+        }
+        for _ in 0..<passes {
+            try Task.checkCancellation()
+            try autoreleasepool {
+                let encoded = try timed("refinerEncoder") { try infer(encoder, ["image": refinerImage]) }
+                let embedding = try output(encoded, "image_embedding")
+                _ = try timed("refinerDecoder") {
+                    try infer(decoder, ["image_embedding": embedding, "boxes": boxes])
+                }
+                _ = try timed("dino") { try infer(appearance, ["image": dinoImage]) }
+                for (name, inputs) in stepInputs {
+                    _ = try timed(name) { try infer(tracker, inputs) }
+                }
+                _ = try timed("trackerMemoryWrite") { try infer(writer, ["one_hot": oneHot]) }
+                if let reference {
+                    _ = try timed("trackerReference") {
+                        try infer(reference, ["image": trackerImage, "one_hot": oneHot])
+                    }
+                }
+            }
+        }
+        return times
+    }
+
+    /// `prewarmPasses > 0` is a test mode: after loading, each model runs that many throwaway
+    /// predictions before the seed. Their cost is reported in `TrackingInitialization.prewarmMs`
+    /// and is not part of the seed or per-frame timings.
+    func run(warmup: Int = 0, prewarmPasses: Int = 0, cadence: RefinementCadence = .everyFrame,
+             firstFrame: Data? = nil, boxes: [CGRect] = [],
              nextFrame: (() async -> Data?)? = nil, liveBenchmarkLimit: Int? = nil,
              onInitialization: ((TrackingInitialization) async -> Void)? = nil,
              onStageTiming: ((TrackingFrameProfile) async -> Void)? = nil,
              onFrame: (Int, Data, [UInt8]) async -> Void) async throws -> (Double, [Double]) {
         func measured<T>(_ name: String, _ times: inout [String: Double], _ work: () throws -> T) rethrows -> T {
+            let interval = trackingSignposter.beginInterval("setup", "\(name)")
+            defer { trackingSignposter.endInterval("setup", interval) }
             let start = ProcessInfo.processInfo.systemUptime
             let result = try work()
             times[name] = (ProcessInfo.processInfo.systemUptime - start) * 1000
@@ -260,6 +330,10 @@ nonisolated struct TrackingReplay: Sendable {
         let reference = try firstFrame.map { _ in
             try measured("trackerReference", &loadTimes) { try model("DeAOTTReference") }
         }
+        let prewarmTimes = prewarmPasses > 0
+            ? try prewarm(passes: prewarmPasses, tracker: tracker, writer: writer, encoder: encoder,
+                          decoder: decoder, appearance: appearance, reference: reference)
+            : [:]
         func replay(_ count: Int, warmingUp: Bool) async throws -> (Double, [Double]) {
             let started = ProcessInfo.processInfo.systemUptime
             var seedTimes: [String: Double] = [:]
@@ -323,7 +397,8 @@ nonisolated struct TrackingReplay: Sendable {
             let initializationMS = 1000 * (ProcessInfo.processInfo.systemUptime - started)
             if !warmingUp {
                 await onInitialization?(TrackingInitialization(modelLoadMs: loadTimes, seedStageMs: seedTimes,
-                                                                totalSeedMs: initializationMS))
+                                                                totalSeedMs: initializationMS,
+                                                                prewarmMs: prewarmTimes))
             }
             let preview = fixture.clip == TrackingFixture.demo.clip
             if !warmingUp { await onFrame(0, try firstFrame ?? (preview ? data("rgb_0.bin") : Data()), initial) }
@@ -335,6 +410,8 @@ nonisolated struct TrackingReplay: Sendable {
                 try Task.checkCancellation()
                 let frame: Data
                 let plan = schedule.step(index)
+                let frameInterval = trackingSignposter.beginInterval("frame", "\(index)")
+                defer { trackingSignposter.endInterval("frame", frameInterval) }
                 var stageTiming = ModelStepTiming(enabled: !warmingUp && onStageTiming != nil)
                 let start: TimeInterval
                 let image: MLMultiArray

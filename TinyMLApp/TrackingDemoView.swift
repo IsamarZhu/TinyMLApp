@@ -16,6 +16,7 @@ struct TrackingDemoView: View {
     @State private var live = false
     @State private var cadence = RefinementCadence.everyFrame
     @State private var compute = TrackingCompute.cpu
+    @State private var prewarm = false
     @State private var totalFrames = TrackingFixture.demo.frameCount
     @State private var report: URL?
 
@@ -50,6 +51,7 @@ struct TrackingDemoView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel("Demo and live refinement cadence")
+                Toggle("Pre-warm models (test)", isOn: $prewarm)
                 Button("Run demo", systemImage: "play.fill", action: { start() })
                     .buttonStyle(.borderedProminent)
                 Button("Import LVOS benchmark", systemImage: "folder") { importMode = "lvos"; importing = true }
@@ -82,7 +84,7 @@ struct TrackingDemoView: View {
         .frame(maxHeight: .infinity)
         .fullScreenCover(isPresented: $live) {
             NavigationStack {
-                LiveTrackingView(cadence: cadence, compute: compute)
+                LiveTrackingView(cadence: cadence, compute: compute, prewarmPasses: prewarm ? 2 : 0)
                     .navigationTitle("Live tracking")
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { live = false } } }
             }
@@ -109,6 +111,7 @@ struct TrackingDemoView: View {
         // Keep the official LVOS timing run on the Stage 1 schedule.
         let runCadence = mode == "lvos" ? .everyFrame : cadence
         let runCompute = compute
+        let prewarmPasses = prewarm ? 2 : 0
         let startedAt = Date()
         let os = UIDevice.current.systemVersion
         let device = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? Self.hardware()
@@ -148,7 +151,8 @@ struct TrackingDemoView: View {
                 var initializationProfile: TrackingInitialization?
                 var frameStages: [TrackingFrameProfile] = []
                 let replay = TrackingReplay(resources: resources, fixture: fixture, compute: runCompute)
-                let (initialization, timings) = try await replay.run(warmup: warmup, cadence: runCadence,
+                let (initialization, timings) = try await replay.run(warmup: warmup, prewarmPasses: prewarmPasses,
+                                                                     cadence: runCadence,
                          onInitialization: { initializationProfile = $0 },
                          onStageTiming: { frameStages.append($0) }) { index, rgb, labels in
                     evaluation?.record(frame: index, labels: labels)
@@ -165,6 +169,7 @@ struct TrackingDemoView: View {
                     "buildConfiguration": TrackingBenchmarkReport.buildConfiguration,
                     "mode": mode,
                     "width": fixture.width, "height": fixture.height, "objects": fixture.objectCount ?? 3, "warmupSteps": warmup,
+                    "prewarmPasses": prewarmPasses,
                     "refinementInterval": runCadence.rawValue, "skippedFramePolicy": "tracker_only",
                     "seedInitializationMs": initialization, "framePreprocessingTimed": false,
                     "referenceSeedComputedOnDevice": false
@@ -175,7 +180,8 @@ struct TrackingDemoView: View {
                         "modelLoadMs": profile.modelLoadMs,
                         "seedStageMs": profile.seedStageMs,
                         "totalSeedMs": profile.totalSeedMs,
-                        "seedWasWarmedUp": warmup > 0
+                        "seedWasWarmedUp": warmup > 0,
+                        "prewarmMs": profile.prewarmMs
                     ] as [String: Any]
                 }
                 values["trackingStageTiming"] = TrackingBenchmarkReport.stageTiming(frameStages)

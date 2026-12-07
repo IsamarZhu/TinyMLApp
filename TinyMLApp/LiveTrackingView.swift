@@ -144,6 +144,7 @@ private nonisolated final class TrackingCamera: NSObject, AVCaptureVideoDataOutp
 struct LiveTrackingView: View {
     let cadence: RefinementCadence
     let compute: TrackingCompute
+    var prewarmPasses = 0
     @Environment(\.scenePhase) private var scenePhase
     @State private var camera = TrackingCamera()
     @State private var task: Task<Void, Never>?
@@ -311,7 +312,7 @@ struct LiveTrackingView: View {
                 let onStageTiming: ((TrackingFrameProfile) async -> Void)? = benchmark
                     ? { frameStages.append($0) } : nil
                 let (initialization, times) = try await TrackingReplay(resources: resources, compute: compute).run(
-                    cadence: cadence, firstFrame: frozen.rgb, boxes: boxes.map { frozen.modelBox($0) },
+                    prewarmPasses: prewarmPasses, cadence: cadence, firstFrame: frozen.rgb, boxes: boxes.map { frozen.modelBox($0) },
                     nextFrame: {
                         if benchmark, await MainActor.run(body: { finishRequested }) { return nil }
                         guard let frame = await camera.next() else { return nil }
@@ -354,7 +355,7 @@ struct LiveTrackingView: View {
                         "device": device, "iOS": os, "precision": "FP32", "computeUnits": compute.rawValue,
                         "buildConfiguration": TrackingBenchmarkReport.buildConfiguration,
                         "width": TrackingFixture.demo.width, "height": TrackingFixture.demo.height,
-                        "objects": boxes.count, "warmupSteps": 0,
+                        "objects": boxes.count, "warmupSteps": 0, "prewarmPasses": prewarmPasses,
                         "refinementInterval": cadence.rawValue, "skippedFramePolicy": "tracker_only",
                         "seedInitializationMs": initialization, "framePreprocessingTimed": true,
                         "cameraCaptureTimed": false, "overlayRenderingTimed": false,
@@ -365,7 +366,8 @@ struct LiveTrackingView: View {
                     if let profile = initializationProfile {
                         values["initialization"] = [
                             "modelLoadMs": profile.modelLoadMs, "seedStageMs": profile.seedStageMs,
-                            "totalSeedMs": profile.totalSeedMs, "seedWasWarmedUp": false
+                            "totalSeedMs": profile.totalSeedMs, "seedWasWarmedUp": false,
+                            "prewarmMs": profile.prewarmMs
                         ] as [String: Any]
                     }
                     values["trackingStageTiming"] = TrackingBenchmarkReport.stageTiming(frameStages)

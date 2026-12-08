@@ -74,5 +74,5 @@ refinement schedule. DeAOT continues tracking each frame in that run, with
 DINO and EfficientViT-SAM scheduled every third frame. Its median includes
 both refinement and tracker-only frames.
 
-See the [app README](../README.md#run-lvos-or-davis-on-iphone) for fixture
+See the [app README](../README.md#run-davis-on-iphone) for fixture
 preparation and iPhone export instructions.

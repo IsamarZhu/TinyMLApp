@@ -3,7 +3,9 @@ import PhotosUI
 import AVFoundation
 
 struct ContentView: View {
-    @State private var trackingMode = false
+    private enum Workspace: Hashable { case tracking, photo }
+
+    @State private var workspace = Workspace.tracking
     @State private var photoItem: PhotosPickerItem?
     @State private var showPhotos = false
     @State private var showCamera = false
@@ -20,50 +22,21 @@ struct ContentView: View {
     @State private var service = LightHQSAMService()
 
     var body: some View {
-        VStack(spacing: 20) {
-            HStack {
-                Menu {
-                    Menu("Light HQ-SAM") {
-                        Button("Upload photo", systemImage: "photo") { choosePhoto() }
-                        Button("Take photo", systemImage: "camera") { takePhoto() }
-                    }
-                    Button("EfficientViT-SAM + DeAOT-T") {
-                        restart()
-                        trackingMode = true
-                    }
-                } label: {
-                    Label(trackingMode ? "EfficientViT-SAM + DeAOT-T" : "Light HQ-SAM", systemImage: "chevron.down")
-                        .font(.headline)
-                }
-                Spacer()
-                Button("Restart", systemImage: "arrow.counterclockwise", action: restart)
-                    .labelStyle(.iconOnly)
-                    .accessibilityLabel("Restart")
-            }
-            .padding(.horizontal)
+        TabView(selection: $workspace) {
+            TrackingDemoView()
+                .tabItem { Label("Tracking", systemImage: "viewfinder") }
+                .tag(Workspace.tracking)
 
-            if trackingMode {
-                TrackingDemoView()
-            } else if let image {
-                PhotoCanvas(image: image, mask: mask, box: $box) { mask = nil }
-                    .allowsHitTesting(!busy)
-            } else {
-                ContentUnavailableView("Choose a photo", systemImage: "viewfinder",
-                                       description: Text("Open Light HQ-SAM at the top left, then upload or take a photo."))
-                    .frame(maxHeight: .infinity)
-            }
-
-            if !trackingMode {
-                InstructionBar(trackingMode: trackingMode, hasImage: image != nil,
-                           hasBox: box != nil, hasMask: mask != nil, busy: busy,
-                           benchmarking: benchmarking, benchmarkComplete: benchmarkComplete,
-                           run: runSegmentation, benchmark: runBenchmark,
-                           clear: { box = nil; mask = nil })
-            }
+            photoWorkspace
+                .tabItem { Label("Photo", systemImage: "photo") }
+                .tag(Workspace.photo)
+        }
+        .tint(WorkspaceTheme.accent)
+        .preferredColorScheme(.dark)
+        .onChange(of: workspace) { _, selection in
+            if selection == .tracking { restart() }
         }
         .onDisappear { benchmarkTask?.cancel() }
-        .padding(.vertical)
-        .background(Color(.systemGroupedBackground))
         .photosPicker(isPresented: $showPhotos, selection: $photoItem, matching: .images)
         .task(id: photoItem) {
             guard let photoItem else { return }
@@ -96,13 +69,82 @@ struct ContentView: View {
         }
     }
 
+    private var photoWorkspace: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Photo segmentation").font(.largeTitle.bold())
+                    Text("Light HQ-SAM").font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                if image != nil {
+                    Menu {
+                        Button("Upload photo", systemImage: "photo", action: choosePhoto)
+                        Button("Take photo", systemImage: "camera", action: takePhoto)
+                        Button("Reset photo", systemImage: "arrow.counterclockwise", action: restart)
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.title3.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .background(WorkspaceTheme.surface, in: Circle())
+                    }
+                    .accessibilityLabel("Photo options")
+                }
+            }
+            .padding(.horizontal, 20)
+
+            if let image {
+                PhotoCanvas(image: image, mask: mask, box: $box) { mask = nil }
+                    .allowsHitTesting(!busy)
+                    .background(WorkspaceTheme.surface, in: RoundedRectangle(cornerRadius: 22))
+                    .padding(.horizontal, 20)
+
+                InstructionBar(hasBox: box != nil, hasMask: mask != nil, busy: busy,
+                               benchmarking: benchmarking, benchmarkComplete: benchmarkComplete,
+                               run: runSegmentation, benchmark: runBenchmark,
+                               clear: { box = nil; mask = nil })
+                    .padding(.horizontal, 20)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .font(.system(size: 36, weight: .light))
+                                .foregroundStyle(WorkspaceTheme.accent)
+                                .accessibilityHidden(true)
+                            Text("Choose a photo").font(.title2.bold())
+                            Text("Draw a box around an object to generate its mask.")
+                                .foregroundStyle(.secondary)
+                        }
+                        .workspacePanel()
+                        Button(action: choosePhoto) {
+                            WorkspaceAction(title: "Upload photo", detail: "Choose from your library", icon: "photo")
+                        }
+                        .buttonStyle(.plain)
+                        Button(action: takePhoto) {
+                            WorkspaceAction(title: "Take photo", detail: "Capture an image with the camera", icon: "camera")
+                        }
+                        .buttonStyle(.plain)
+                        if busy { ProgressView("Opening photo…").padding(8) }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 20)
+                }
+            }
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: 680, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WorkspaceTheme.background.ignoresSafeArea())
+        .toolbarBackground(WorkspaceTheme.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+    }
+
     private func choosePhoto() {
-        trackingMode = false
         showPhotos = true
     }
 
     private func takePhoto() {
-        trackingMode = false
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
             errorMessage = "A camera is not available on this device. Choose Upload photo instead."
             return
@@ -245,8 +287,6 @@ struct PhotoCanvas: View {
 }
 
 private struct InstructionBar: View {
-    let trackingMode: Bool
-    let hasImage: Bool
     let hasBox: Bool
     let hasMask: Bool
     let busy: Bool
@@ -257,44 +297,44 @@ private struct InstructionBar: View {
     let clear: () -> Void
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             if benchmarking {
                 ProgressView("Benchmarking CPU and GPU…")
-                Text("5 warmups + 30 runs per configuration. Results print in Xcode’s console.")
+                Text("5 warmups and 30 runs per configuration. Results appear in Xcode’s console.")
+                    .foregroundStyle(.secondary)
             } else if busy {
                 ProgressView("Processing photo…")
-            } else if trackingMode {
-                Text("Photo segmentation is available in Light HQ-SAM mode.")
-            } else if !hasImage {
-                Text("Select Light HQ-SAM → Upload photo or Take photo to begin.")
             } else if !hasBox {
-                Text("Drag a box around the object you want to segment.")
+                Text("Drag a box around the object.")
             } else if hasMask {
-                Text("Draw another box to segment a different object.")
+                Text("Draw another box to change the selection.")
             } else {
-                Text("Ready to segment. Draw again to replace the box.")
+                Text("Selection ready.")
             }
-            if hasImage && !trackingMode {
-                Button("Run Light HQ-SAM", systemImage: "sparkles", action: run)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!hasBox || busy)
-                Button("Benchmark (30 runs)", systemImage: "stopwatch", action: benchmark)
-                    .buttonStyle(.bordered)
-                    .disabled(!hasBox || busy)
-                if benchmarkComplete {
-                    Text("Benchmark complete. See Xcode’s console for both reports.")
-                        .font(.caption)
-                }
-                Button("Clear selection", action: clear)
-                    .disabled(!hasBox || busy)
+            Button("Segment object", systemImage: "sparkles", action: run)
+                .buttonStyle(WorkspacePrimaryButton())
+                .disabled(!hasBox || busy)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { secondaryActions }
+                VStack(alignment: .leading, spacing: 6) { secondaryActions }
+            }
+            if benchmarkComplete {
+                Text("Benchmark complete. See Xcode’s console for both reports.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .font(.subheadline)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding()
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-        .padding(.horizontal)
+        .workspacePanel()
+    }
+
+    @ViewBuilder private var secondaryActions: some View {
+        Button("Benchmark", systemImage: "stopwatch", action: benchmark)
+            .buttonStyle(.bordered)
+            .disabled(!hasBox || busy)
+        Button("Clear selection", action: clear)
+            .buttonStyle(.bordered)
+            .disabled(!hasBox || busy)
     }
 }
 

@@ -60,14 +60,20 @@ the app to bundle the new files on your phone.
 **Live camera tracking** and the **Light HQ-SAM benchmark** use their own inputs,
 so they can run before the bundled video demo is ready.
 
-### Run LVOS or DAVIS on iPhone
+### Tracking and photo tools
 
-In **EfficientViT-SAM + DeAOT-T**, **Import LVOS benchmark** and **Import DAVIS
-benchmark** open Files. The asset script sets up the bundled demo. LVOS and
-DAVIS use separate prepared folders that you copy to the phone. Select the
-folder containing `benchmark.json`. Use `KPDIQo5u-benchmark` for the 330-frame LVOS timing run or
-`DAVIS-blackswan-benchmark` for the DAVIS latency and ground-truth IoU run.
-These fixtures require preprocessed tensors and matching Core ML packages.
+The **Tracking** tab opens the live camera and the benchmark tools. Use
+**Run demo** for the bundled clip and **Import DAVIS benchmark** to choose a
+prepared DAVIS folder from Files. Open **Tracking settings** to change compute
+units, refinement cadence, or prewarming before opening the camera or starting
+a benchmark. The **Photo** tab provides Light HQ-SAM segmentation and its
+standalone benchmark.
+
+### Run DAVIS on iPhone
+
+Choose the prepared `DAVIS-blackswan-benchmark` folder containing
+`benchmark.json`. It contains preprocessed tensors, matching Core ML packages,
+and ground-truth masks.
 
 For DAVIS, get the prepared `DAVIS-blackswan-benchmark.zip` from the project
 maintainer if it is available. In Files, tap the ZIP to extract it, then import the
@@ -158,8 +164,8 @@ tensors, tracker seed, ground-truth masks, and `benchmark.json` to
 2. Copy the whole `.benchmark-data/DAVIS-blackswan-benchmark` folder to iCloud
    Drive or another location in Files. If transferring a ZIP, keep the top-level
    folder in it and extract it in Files.
-3. In **EfficientViT-SAM + DeAOT-T**, choose the compute units and refinement
-   schedule, then tap **Import DAVIS benchmark**. For a baseline run, use
+3. In **Tracking**, open **Tracking settings** to choose compute units and
+   refinement cadence, then tap **Import DAVIS benchmark**. For a baseline run, use
    **CPU only**, **Every frame**, and leave **Pre-warm models (test)** off.
    Select the folder that contains `benchmark.json`.
 4. After the run, tap **Export results JSON** and save the
@@ -185,7 +191,7 @@ comparisons, keep the clip, build configuration, refinement interval, and
 prewarm setting the same. The JSON's `runSettings` section groups the model
 names, model source, requested Core ML compute units, build and device details,
 input sizes, refinement interval, warmup steps, and prewarm status and pass
-count. The same section appears in new demo, DAVIS, LVOS, and live exports.
+count. The same section appears in new demo, DAVIS, and live exports.
 
 `frameSelection` records how input frames enter tracking. Replays process every
 frame in the fixture, and live tracking uses the latest available camera frame.

@@ -167,65 +167,116 @@ struct LiveTrackingView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if let image, frozen != nil, !tracking {
-                PhotoCanvas(image: UIImage(cgImage: image), mask: nil, box: $box, savedBoxes: saved, selectionChanged: {})
-            } else if let image {
-                Image(decorative: image, scale: 1).resizable().scaledToFit()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ContentUnavailableView("Live camera", systemImage: "video",
-                                       description: Text("Waiting for the rear camera."))
-            }
-            if initializing {
-                ProgressView("Initializing tracker…")
-                Button("Cancel", action: preview)
-            } else if tracking && benchmarking {
-                ProgressView(value: Double(benchmarkFrame), total: Double(benchmarkLimit)) {
-                    Text("Benchmarking \(benchmarkFrame)/\(benchmarkLimit) frames")
+            cameraSurface
+            VStack(alignment: .leading, spacing: 10) {
+                cameraControls
+                if let initializationSummary {
+                    Text(initializationSummary)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
                 }
-                Button("Finish & export") { finishRequested = true }
-                    .disabled(finishRequested || benchmarkFrame == 0)
-            } else if tracking {
-                Button("Select objects again") { freeze() }
-                    .disabled(latest == nil)
-            } else if frozen != nil {
-                Text("Draw a box around each object. Add up to three.")
-                HStack {
-                    Button("Add box (\(saved.count)/3)") {
-                        if let box { saved.append(box); self.box = nil }
-                    }.disabled(box == nil || saved.count >= 3)
-                    Button("Start tracking") { begin() }
-                        .disabled(saved.isEmpty && box == nil)
+                if let error {
+                    Label(error, systemImage: "exclamationmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(Color(red: 1, green: 0.64, blue: 0.63))
                 }
-                Button("Benchmark live", systemImage: "stopwatch") { begin(benchmark: true) }
-                    .disabled(saved.isEmpty && box == nil)
-                Button("Clear boxes") { saved = []; box = nil }
-                Button("Back to camera", action: preview)
-            } else {
-                Button("Freeze frame and draw boxes", action: freeze).disabled(latest == nil)
-            }
-            if let report {
-                ShareLink(item: BenchmarkReportFile(url: report),
-                          preview: SharePreview("Live benchmark", image: Image(systemName: "doc.text"))) {
-                    Label("Export results JSON", systemImage: "square.and.arrow.up")
+                if let report {
+                    if let benchmarkMean {
+                        Text(String(format: "%.0f ms mean per processed frame", benchmarkMean))
+                            .font(.subheadline.monospacedDigit())
+                    }
+                    ShareLink(item: BenchmarkReportFile(url: report),
+                              preview: SharePreview("Live benchmark", image: Image(systemName: "doc.text"))) {
+                        Label("Export results JSON", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.bordered)
                 }
             }
-            if let benchmarkMean {
-                Text(String(format: "%.0f ms per processed frame", benchmarkMean)).monospacedDigit()
-            }
-            if let initializationSummary {
-                Text(initializationSummary).font(.footnote).monospacedDigit()
-            }
-            if let error { Text(error).foregroundStyle(.red) }
+            .workspacePanel()
+            .padding(.horizontal, 16)
         }
-        .padding(.horizontal)
-        .frame(maxHeight: .infinity)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WorkspaceTheme.background.ignoresSafeArea())
         .onAppear { if scenePhase == .active { preview() } }
         .onDisappear { stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { stop() }
             if phase == .active && task == nil && frozen == nil { preview() }
         }
+    }
+
+    @ViewBuilder private var cameraSurface: some View {
+        Group {
+            if let image, frozen != nil, !tracking {
+                PhotoCanvas(image: UIImage(cgImage: image), mask: nil, box: $box, savedBoxes: saved, selectionChanged: {})
+            } else if let image {
+                Image(decorative: image, scale: 1).resizable().scaledToFit()
+                    .accessibilityLabel("Live rear camera")
+            } else {
+                ContentUnavailableView("Live camera", systemImage: "video",
+                                       description: Text("Waiting for the rear camera."))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black)
+    }
+
+    @ViewBuilder private var cameraControls: some View {
+        if initializing {
+            ProgressView("Initializing tracker…")
+            Button("Cancel", role: .cancel, action: preview)
+                .buttonStyle(.bordered)
+        } else if tracking && benchmarking {
+            ProgressView(value: Double(benchmarkFrame), total: Double(benchmarkLimit)) {
+                Text("Benchmarking \(benchmarkFrame) of \(benchmarkLimit) frames").monospacedDigit()
+            }
+            Button("Finish benchmark", systemImage: "stopwatch") { finishRequested = true }
+                .buttonStyle(WorkspacePrimaryButton())
+                .disabled(finishRequested || benchmarkFrame == 0)
+        } else if tracking {
+            Button("Select objects again", systemImage: "viewfinder", action: freeze)
+                .buttonStyle(.bordered)
+                .disabled(latest == nil)
+        } else if frozen != nil {
+            Text("Select objects").font(.headline)
+            Text("Drag a box around an object. Add up to three.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Button("Start tracking", systemImage: "play.fill") { begin() }
+                .buttonStyle(WorkspacePrimaryButton())
+                .disabled(saved.isEmpty && box == nil)
+            ViewThatFits(in: .horizontal) {
+                HStack { selectionActions }
+                VStack(alignment: .leading, spacing: 6) { selectionActions }
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack { selectionNavigation }
+                VStack(alignment: .leading, spacing: 6) { selectionNavigation }
+            }
+            .font(.subheadline)
+        } else {
+            Button("Freeze & select objects", systemImage: "viewfinder", action: freeze)
+                .buttonStyle(WorkspacePrimaryButton())
+                .disabled(latest == nil)
+        }
+    }
+
+    @ViewBuilder private var selectionActions: some View {
+        Button("Add box (\(saved.count)/3)", systemImage: "plus") {
+            if let box { saved.append(box); self.box = nil }
+        }
+        .buttonStyle(.bordered)
+        .disabled(box == nil || saved.count >= 3)
+        Button("Benchmark live", systemImage: "stopwatch") { begin(benchmark: true) }
+            .buttonStyle(.bordered)
+            .disabled(saved.isEmpty && box == nil)
+    }
+
+    @ViewBuilder private var selectionNavigation: some View {
+        Button("Clear boxes") { saved = []; box = nil }
+            .disabled(saved.isEmpty && box == nil)
+        Button("Back to camera", action: preview)
     }
 
     private func stop() {

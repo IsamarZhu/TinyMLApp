@@ -17,6 +17,8 @@ struct ContentView: View {
     @State private var benchmarking = false
     @State private var benchmarkComplete = false
     @State private var benchmarkTask: Task<Void, Never>?
+    @State private var encoderBenchmarkProgress: EncoderBenchmarkProgress?
+    @State private var encoderBenchmarkReport: EncoderBenchmarkReport?
     @State private var errorMessage: String?
     @State private var operationID = UUID()
     @State private var service = LightHQSAMService()
@@ -37,6 +39,21 @@ struct ContentView: View {
             if selection == .tracking { restart() }
         }
         .onDisappear { benchmarkTask?.cancel() }
+        .task(id: encoderBenchmarkProgress?.id) {
+            guard let progress = encoderBenchmarkProgress, !progress.isStopping else { return }
+            do {
+                try await Task.sleep(for: .seconds(120))
+            } catch {
+                return
+            }
+            guard !Task.isCancelled, encoderBenchmarkProgress?.id == progress.id else { return }
+            let stage = progress.message
+            errorMessage = "No progress for 2 minutes at \(stage). Cancellation was requested. If Core ML is still waiting, stop the app in Xcode and relaunch it."
+            cancelEncoderBenchmark()
+        }
+        .sheet(item: $encoderBenchmarkReport) { report in
+            EncoderBenchmarkResultsView(report: report)
+        }
         .photosPicker(isPresented: $showPhotos, selection: $photoItem, matching: .images)
         .task(id: photoItem) {
             guard let photoItem else { return }
@@ -101,7 +118,10 @@ struct ContentView: View {
 
                 InstructionBar(hasBox: box != nil, hasMask: mask != nil, busy: busy,
                                benchmarking: benchmarking, benchmarkComplete: benchmarkComplete,
+                               encoderBenchmarkProgress: encoderBenchmarkProgress,
                                run: runSegmentation, benchmark: runBenchmark,
+                               benchmarkEncoders: runEncoderBenchmark,
+                               cancelEncoderBenchmark: cancelEncoderBenchmark,
                                clear: { box = nil; mask = nil })
                     .padding(.horizontal, 20)
             } else {
@@ -160,6 +180,8 @@ struct ContentView: View {
         benchmarkTask?.cancel()
         benchmarking = false
         benchmarkComplete = false
+        encoderBenchmarkProgress = nil
+        encoderBenchmarkReport = nil
         operationID = UUID()
         image = photo
         imageID = UUID()
@@ -172,6 +194,8 @@ struct ContentView: View {
         benchmarkTask?.cancel()
         benchmarking = false
         benchmarkComplete = false
+        encoderBenchmarkProgress = nil
+        encoderBenchmarkReport = nil
         operationID = UUID()
         image = nil
         imageID = UUID()
@@ -207,6 +231,46 @@ struct ContentView: View {
                 benchmarkTask = nil
             }
         }
+    }
+
+    private func runEncoderBenchmark(_ family: EncoderBenchmarkFamily, _ compute: EncoderBenchmarkCompute, _ quick: Bool) {
+        guard let image, !busy else { return }
+        let token = UUID()
+        operationID = token
+        busy = true
+        encoderBenchmarkProgress = EncoderBenchmarkProgress(message: "Preparing photo…")
+        benchmarkComplete = false
+        benchmarkTask = Task {
+            defer {
+                if operationID == token {
+                    busy = false
+                    encoderBenchmarkProgress = nil
+                    benchmarkTask = nil
+                }
+            }
+            do {
+                let report = try await service.benchmarkEncoderVariants(image: image, family: family,
+                                                                        compute: compute, quick: quick) { status in
+                    guard operationID == token, !Task.isCancelled else { return }
+                    encoderBenchmarkProgress = EncoderBenchmarkProgress(message: status)
+                }
+                guard operationID == token, !Task.isCancelled else { return }
+                encoderBenchmarkReport = report
+            } catch is CancellationError {
+                // A canceled run does not present partial results.
+            } catch {
+                guard operationID == token else { return }
+                let stage = encoderBenchmarkProgress?.message ?? "Encoder benchmark"
+                errorMessage = "\(compute.title) · \(stage)\n\(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func cancelEncoderBenchmark() {
+        benchmarkTask?.cancel()
+        encoderBenchmarkProgress = EncoderBenchmarkProgress(
+            message: "Stopping after the current Core ML call…", isStopping: true
+        )
     }
 
     private func runSegmentation() {
@@ -286,19 +350,37 @@ struct PhotoCanvas: View {
     }
 }
 
+private struct EncoderBenchmarkProgress {
+    let message: String
+    var isStopping = false
+    let id = UUID()
+    let startedAt = Date()
+}
+
 private struct InstructionBar: View {
     let hasBox: Bool
     let hasMask: Bool
     let busy: Bool
     let benchmarking: Bool
     let benchmarkComplete: Bool
+    let encoderBenchmarkProgress: EncoderBenchmarkProgress?
     let run: () -> Void
     let benchmark: () -> Void
+    let benchmarkEncoders: (EncoderBenchmarkFamily, EncoderBenchmarkCompute, Bool) -> Void
+    let cancelEncoderBenchmark: () -> Void
     let clear: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if benchmarking {
+            if let encoderBenchmarkProgress {
+                ProgressView(encoderBenchmarkProgress.message)
+                TimelineView(.periodic(from: encoderBenchmarkProgress.startedAt, by: 1)) { context in
+                    let elapsed = max(0, Int(context.date.timeIntervalSince(encoderBenchmarkProgress.startedAt)))
+                    Text("\(elapsed) s since last update").monospacedDigit().foregroundStyle(.secondary)
+                }
+                Button("Cancel benchmark", action: cancelEncoderBenchmark)
+                    .disabled(encoderBenchmarkProgress.isStopping)
+            } else if benchmarking {
                 ProgressView("Benchmarking CPU and GPU…")
                 Text("5 warmups and 30 runs per configuration. Results appear in Xcode’s console.")
                     .foregroundStyle(.secondary)
@@ -329,12 +411,62 @@ private struct InstructionBar: View {
     }
 
     @ViewBuilder private var secondaryActions: some View {
-        Button("Benchmark", systemImage: "stopwatch", action: benchmark)
-            .buttonStyle(.bordered)
-            .disabled(!hasBox || busy)
+        Menu {
+            ForEach(EncoderBenchmarkFamily.allCases, id: \.self) { family in
+                Menu(family.title) {
+                    Button("Quick encoder check (All)") { benchmarkEncoders(family, .all, true) }
+                    Button("Quick encoder check (CPU + GPU)") { benchmarkEncoders(family, .cpuAndGPU, true) }
+                    Button("Quick encoder check (CPU + Neural Engine)") {
+                        benchmarkEncoders(family, .cpuAndNeuralEngine, true)
+                    }
+                    Button("Quick encoder check (CPU only)") { benchmarkEncoders(family, .cpuOnly, true) }
+                    Button("Compare encoders (All)") { benchmarkEncoders(family, .all, false) }
+                    Button("Compare encoders (CPU + GPU)") { benchmarkEncoders(family, .cpuAndGPU, false) }
+                    Button("Compare encoders (CPU only)") { benchmarkEncoders(family, .cpuOnly, false) }
+                }
+            }
+            Button("Benchmark photo segmentation", action: benchmark)
+                .disabled(!hasBox)
+        } label: {
+            Label("Benchmark", systemImage: "stopwatch")
+        }
+        .buttonStyle(.bordered)
+        .disabled(busy)
         Button("Clear selection", action: clear)
             .buttonStyle(.bordered)
             .disabled(!hasBox || busy)
+    }
+}
+
+private struct EncoderBenchmarkResultsView: View {
+    @Environment(\.dismiss) private var dismiss
+    let report: EncoderBenchmarkReport
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(report.results) { result in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(result.name).font(.headline)
+                            Text("Median \(result.medianMs.formatted(.number.precision(.fractionLength(2)))) ms · p95 \(result.p95Ms.formatted(.number.precision(.fractionLength(2)))) ms")
+                                .monospacedDigit()
+                            Text("Load \(result.loadMs.formatted(.number.precision(.fractionLength(2)))) ms · First prediction \(result.firstPredictionMs.formatted(.number.precision(.fractionLength(2)))) ms")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                        .padding(.vertical, 2)
+                    }
+                } header: {
+                    Text("\(report.family) · \(report.compute)")
+                } footer: {
+                    Text("\(report.warmups) warm-ups and \(report.iterations) timed predictions per encoder using the same photo.")
+                }
+            }
+            .navigationTitle("Encoder latency")
+            .toolbar { Button("Done") { dismiss() } }
+        }
     }
 }
 

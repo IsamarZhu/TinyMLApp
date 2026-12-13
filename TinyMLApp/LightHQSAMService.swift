@@ -3,6 +3,7 @@ import UIKit
 
 /// Keeps model work off the main actor and reuses embeddings while a photo is selected.
 actor LightHQSAMService {
+    private var encoderBenchmarkActive = false
     private var encoder: MLModel?
     private var decoder: MLModel?
     private var cachedID: UUID?
@@ -48,6 +49,156 @@ actor LightHQSAMService {
         cachedID = nil
         embedding = nil
         intermediate = nil
+    }
+
+    /// Runs the three standalone LightHQ-SMem exports independently of photo segmentation.
+    func benchmarkEncoderVariants(
+        image: UIImage,
+        family: EncoderBenchmarkFamily,
+        compute: EncoderBenchmarkCompute,
+        quick: Bool,
+        progress: @MainActor @Sendable (String) -> Void
+    ) async throws -> EncoderBenchmarkReport {
+        guard !encoderBenchmarkActive else { throw SAMError.encoderBenchmarkStillRunning }
+        encoderBenchmarkActive = true
+        defer { encoderBenchmarkActive = false }
+        try Task.checkCancellation()
+        let tensor = try benchmarkImageTensor(image, side: family.imageSize, dataType: family.inputDataType)
+        let input = try MLDictionaryFeatureProvider(dictionary: ["image": tensor])
+        let warmups = quick ? 2 : 5
+        let iterations = quick ? 5 : 50
+        let variants = [
+            family.baseline,
+            ("int8_weights", "INT8 weight-only"),
+            ("palette6", "6-bit palettized")
+        ]
+        var results: [EncoderBenchmarkReport.Result] = []
+        for (index, variant) in variants.enumerated() {
+            try Task.checkCancellation()
+            let (suffix, label) = variant
+            let modelProgress = "\(index + 1)/\(variants.count) · \(label)"
+            results.append(try await benchmarkEncoder(name: "\(family.packageStem)_\(suffix)", label: label,
+                                                       family: family, units: compute.units, input: input,
+                                                       warmups: warmups, iterations: iterations) { stage in
+                progress("\(modelProgress) · \(stage)")
+            })
+        }
+        return EncoderBenchmarkReport(family: family.title, compute: compute.title, warmups: warmups,
+                                      iterations: iterations, results: results)
+    }
+
+    private func benchmarkEncoder(
+        name: String,
+        label: String,
+        family: EncoderBenchmarkFamily,
+        units: MLComputeUnits,
+        input: MLDictionaryFeatureProvider,
+        warmups: Int,
+        iterations: Int,
+        progress: @MainActor @Sendable (String) -> Void
+    ) async throws -> EncoderBenchmarkReport.Result {
+        await progress("Loading model…")
+        try Task.checkCancellation()
+        print("Encoder benchmark (\(units)): loading \(family.title) · \(label)")
+        let (url, configuration) = try modelLoadSettings(name, computeUnits: units)
+        let loadStarted = ProcessInfo.processInfo.systemUptime
+        let model = try await MLModel.load(contentsOf: url, configuration: configuration)
+        let loadMs = (ProcessInfo.processInfo.systemUptime - loadStarted) * 1000
+        try Task.checkCancellation()
+        guard let constraint = model.modelDescription.inputDescriptionsByName["image"]?.multiArrayConstraint,
+              constraint.shape.map(\.intValue) == [1, 3, family.imageSize, family.imageSize],
+              constraint.dataType == family.inputDataType else {
+            throw SAMError.incompatibleEncoder(name)
+        }
+        print("Encoder benchmark: \(label) loaded in \(milliseconds(loadMs)) ms")
+        await progress("First prediction…")
+        try Task.checkCancellation()
+        let firstPredictionMs = try autoreleasepool {
+            let (output, ms) = try measure { try model.prediction(from: input) }
+            guard family.outputs.allSatisfy({ output.featureValue(for: $0)?.multiArrayValue != nil }) else {
+                throw SAMError.incompatibleEncoder(name)
+            }
+            return ms
+        }
+        print("Encoder benchmark: \(label) first prediction succeeded in \(milliseconds(firstPredictionMs)) ms")
+        await progress("Warming up (1/\(warmups))")
+        var samples: [Double] = []
+        samples.reserveCapacity(iterations)
+        // The first prediction above counts as the first warm-up.
+        for iteration in 1..<(warmups + iterations) {
+            try Task.checkCancellation()
+            let elapsed = try autoreleasepool {
+                try measure { try model.prediction(from: input) }.1
+            }
+            if iteration < warmups {
+                let completed = iteration + 1
+                if completed == warmups {
+                    await progress("Measuring (0/\(iterations))")
+                } else {
+                    await progress("Warming up (\(completed)/\(warmups))")
+                }
+            } else {
+                samples.append(elapsed)
+                if iterations <= 5 || samples.count.isMultiple(of: 5) {
+                    await progress("Measuring (\(samples.count)/\(iterations))")
+                }
+            }
+        }
+        let p95 = samples.sorted()[Int(ceil(Double(samples.count) * 0.95)) - 1]
+        let result = EncoderBenchmarkReport.Result(name: label, medianMs: median(samples), p95Ms: p95,
+                                                   loadMs: loadMs, firstPredictionMs: firstPredictionMs)
+        print("Encoder benchmark: \(label), median \(milliseconds(result.medianMs)) ms, "
+              + "p95 \(milliseconds(result.p95Ms)) ms")
+        return result
+    }
+
+    private func benchmarkImageTensor(
+        _ image: UIImage, side: Int, dataType: MLMultiArrayDataType
+    ) throws -> MLMultiArray {
+        let longest = max(image.size.width, image.size.height)
+        guard longest.isFinite, longest > 0 else { throw SAMError.invalidImage }
+        let scale = CGFloat(side) / longest
+        let width = max(1, Int((image.size.width * scale).rounded()))
+        let height = max(1, Int((image.size.height * scale).rounded()))
+        let buffer = try pixelBuffer(image, width: width, height: height)
+        guard CVPixelBufferLockBaseAddress(buffer, .readOnly) == kCVReturnSuccess else {
+            throw SAMError.invalidImage
+        }
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddress(buffer) else { throw SAMError.invalidImage }
+        let pixels = base.assumingMemoryBound(to: UInt8.self)
+        let bytesPerRow = CVPixelBufferGetBytesPerRow(buffer)
+
+        // The standalone exports expect SAM normalization in RGB order, followed by zero padding.
+        let shape: [NSNumber] = [1, 3, NSNumber(value: side), NSNumber(value: side)]
+        let tensor = try MLMultiArray(shape: shape, dataType: dataType)
+        let strides = tensor.strides.map(\.intValue)
+        let mean: [Float] = [123.675, 116.28, 103.53]
+        let std: [Float] = [58.395, 57.12, 57.375]
+        func fill<Scalar: BinaryFloatingPoint>(_ values: UnsafeMutablePointer<Scalar>) {
+            for channel in 0..<3 {
+                let offset = channel * strides[1]
+                let byte = 2 - channel
+                for y in 0..<side {
+                    let row = offset + y * strides[2]
+                    for x in 0..<side {
+                        let index = row + x * strides[3]
+                        if y < height && x < width {
+                            let value = Float(pixels[y * bytesPerRow + x * 4 + byte])
+                            values[index] = Scalar((value - mean[channel]) / std[channel])
+                        } else {
+                            values[index] = 0
+                        }
+                    }
+                }
+            }
+        }
+        switch dataType {
+        case .float16: fill(tensor.dataPointer.assumingMemoryBound(to: Float16.self))
+        case .float32: fill(tensor.dataPointer.assumingMemoryBound(to: Float.self))
+        default: throw SAMError.invalidImage
+        }
+        return tensor
     }
 
     /// Measures fresh encoder and decoder predictions, without changing the segmentation cache.
@@ -157,6 +308,13 @@ actor LightHQSAMService {
         _ name: String,
         computeUnits: MLComputeUnits = .cpuAndGPU
     ) throws -> MLModel {
+        let (url, configuration) = try modelLoadSettings(name, computeUnits: computeUnits)
+        return try MLModel(contentsOf: url, configuration: configuration)
+    }
+
+    private func modelLoadSettings(
+        _ name: String, computeUnits: MLComputeUnits
+    ) throws -> (URL, MLModelConfiguration) {
         guard let url = Bundle.main.url(
             forResource: name,
             withExtension: "mlmodelc"
@@ -164,20 +322,14 @@ actor LightHQSAMService {
             throw SAMError.missingModel(name)
         }
 
-        let config = MLModelConfiguration()
-
-        config.computeUnits = computeUnits
-
-        return try MLModel(
-            contentsOf: url,
-            configuration: config
-        )
+        let configuration = MLModelConfiguration()
+        configuration.computeUnits = computeUnits
+        return (url, configuration)
     }
 
-    private func pixelBuffer(_ image: UIImage) throws -> CVPixelBuffer {
-        let size = 1024
+    private func pixelBuffer(_ image: UIImage, width: Int = 1024, height: Int = 1024) throws -> CVPixelBuffer {
         var buffer: CVPixelBuffer?
-        let status = CVPixelBufferCreate(kCFAllocatorDefault, size, size, kCVPixelFormatType_32BGRA,
+        let status = CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA,
                                         [kCVPixelBufferCGImageCompatibilityKey: true,
                                          kCVPixelBufferCGBitmapContextCompatibilityKey: true] as CFDictionary,
                                         &buffer)
@@ -186,18 +338,18 @@ actor LightHQSAMService {
             throw SAMError.invalidImage
         }
         defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
-        guard let context = CGContext(data: CVPixelBufferGetBaseAddress(buffer), width: size, height: size,
+        guard let context = CGContext(data: CVPixelBufferGetBaseAddress(buffer), width: width, height: height,
                                       bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(buffer),
                                       space: CGColorSpaceCreateDeviceRGB(),
                                       bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue |
                                         CGImageAlphaInfo.noneSkipFirst.rawValue) else {
             throw SAMError.invalidImage
         }
-        // UIImage drawing applies camera/EXIF orientation before the square resize.
-        context.translateBy(x: 0, y: CGFloat(size))
+        // UIImage drawing applies camera/EXIF orientation.
+        context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: 1, y: -1)
         UIGraphicsPushContext(context)
-        image.draw(in: CGRect(x: 0, y: 0, width: size, height: size))
+        image.draw(in: CGRect(x: 0, y: 0, width: width, height: height))
         UIGraphicsPopContext()
         return buffer
     }
@@ -254,6 +406,8 @@ actor LightHQSAMService {
 
 enum SAMError: LocalizedError {
     case missingModel(String)
+    case incompatibleEncoder(String)
+    case encoderBenchmarkStillRunning
     case invalidImage
     case invalidOutput
     case nonfiniteOutput
@@ -261,9 +415,90 @@ enum SAMError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingModel(let name): "The bundled model \(name) could not be found."
+        case .incompatibleEncoder(let name): "The bundled encoder \(name) has an unexpected input or output."
+        case .encoderBenchmarkStillRunning: "A previous encoder benchmark is still waiting for Core ML. Stop and relaunch the app if it does not return."
         case .invalidImage: "This photo could not be processed. Please choose another photo."
         case .invalidOutput: "The model returned an unexpected output."
         case .nonfiniteOutput: "The model returned invalid mask values. Please try another photo."
         }
     }
+}
+
+nonisolated enum EncoderBenchmarkCompute: Sendable {
+    case all
+    case cpuAndGPU
+    case cpuAndNeuralEngine
+    case cpuOnly
+
+    var units: MLComputeUnits {
+        switch self {
+        case .all: .all
+        case .cpuAndGPU: .cpuAndGPU
+        case .cpuAndNeuralEngine: .cpuAndNeuralEngine
+        case .cpuOnly: .cpuOnly
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .all: "All compute units (CPU + GPU + Neural Engine)"
+        case .cpuAndGPU: "CPU + GPU"
+        case .cpuAndNeuralEngine: "CPU + Neural Engine"
+        case .cpuOnly: "CPU only"
+        }
+    }
+}
+
+nonisolated enum EncoderBenchmarkFamily: CaseIterable, Hashable, Sendable {
+    case lightHQSAM
+    case lightHQSAMiOS18
+    case efficientViTSAM
+    case efficientViTSAMMixed
+
+    var title: String {
+        switch self {
+        case .lightHQSAM: "Light HQ-SAM"
+        case .lightHQSAMiOS18: "Light HQ-SAM (iOS 18 export)"
+        case .efficientViTSAM: "EfficientViT-SAM L0"
+        case .efficientViTSAMMixed: "EfficientViT-SAM L0 (Mixed precision)"
+        }
+    }
+    var imageSize: Int { isLightHQSAM ? 1024 : 512 }
+    var inputDataType: MLMultiArrayDataType { self == .efficientViTSAMMixed ? .float32 : .float16 }
+    var baseline: (String, String) {
+        self == .efficientViTSAMMixed ? ("baseline", "Mixed-precision baseline") : ("fp16", "FP16")
+    }
+    var packageStem: String {
+        switch self {
+        case .lightHQSAM: "refiner_image_encoder"
+        case .lightHQSAMiOS18: "refiner_image_encoder_ios18"
+        case .efficientViTSAM: "efficientvit_sam_l0_encoder"
+        case .efficientViTSAMMixed: "efficientvit_sam_l0_mixed"
+        }
+    }
+    var outputs: [String] {
+        isLightHQSAM ? ["image_embeddings", "hq_features"] : ["image_embeddings"]
+    }
+    private var isLightHQSAM: Bool {
+        self == .lightHQSAM || self == .lightHQSAMiOS18
+    }
+}
+
+nonisolated struct EncoderBenchmarkReport: Identifiable, Sendable {
+    struct Result: Identifiable, Sendable {
+        let name: String
+        let medianMs: Double
+        let p95Ms: Double
+        let loadMs: Double
+        let firstPredictionMs: Double
+
+        var id: String { name }
+    }
+
+    let id = UUID()
+    let family: String
+    let compute: String
+    let warmups: Int
+    let iterations: Int
+    let results: [Result]
 }

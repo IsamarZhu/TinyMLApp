@@ -69,6 +69,75 @@ units, refinement cadence, or prewarming before opening the camera or starting
 a benchmark. The **Photo** tab provides Light HQ-SAM segmentation and its
 standalone benchmark.
 
+### Compare compressed encoders on iPhone
+
+Copy the three LightHQ-SMem export packages into the `TinyMLApp/` source folder
+next to `ContentView.swift`. The app target picks up the packages from that folder.
+The packages are Git-ignored, so repeat this step after cloning on another Mac.
+
+```sh
+# Run from the TinyMLApp repo root with LightHQ-SMem next to it.
+for variant in fp16 int8_weights palette6; do
+  cp -R "../LightHQ-SMem/build/light-hq-sam-encoder/refiner_image_encoder_${variant}.mlpackage" TinyMLApp/
+  cp -R "../LightHQ-SMem/build/efficientvit-sam-l0-encoder/efficientvit_sam_l0_encoder_${variant}.mlpackage" TinyMLApp/
+done
+```
+
+1. Open `TinyMLApp.xcodeproj`, select a physical iPhone, and run the Release build.
+2. In **Photo**, upload or take a photo. Open **Benchmark** and choose
+   **Light HQ-SAM** or **EfficientViT-SAM L0**, then select a comparison.
+   Use **Compare encoders (CPU only)** to match the existing CPU-only results.
+   Each comparison needs only the three corresponding encoder packages
+   and a photo. The existing photo segmentation benchmark uses the separate
+   encoder and decoder from the asset download.
+3. The results sheet and Xcode console report median and p95 prediction latency
+   in milliseconds for FP16, INT8 weight-only, and 6-bit palettization. Each
+   variant uses the same preprocessed photo, with 5 warm-ups and 50 timed calls.
+   The timer covers the Core ML prediction call. The tracking replay continues
+   to use its existing encoder and settings.
+4. For a short diagnostic, choose **Quick encoder check (All)**. It runs
+   2 warm-ups and 5 timed predictions per encoder. The phone shows the variant,
+   current phase, and seconds since the last progress update. The results
+   report model load and first prediction times separately from median and p95.
+   If All stalls, record the phase and try **Quick encoder check (CPU + GPU)**,
+   then **CPU only** if needed. Use the full **Compare encoders** run for the
+   results table. Encoder models load asynchronously. After two minutes with
+   no progress, the app reports the stalled stage and requests cancellation.
+   If Core ML stays inside a call, stop the app in Xcode and relaunch it.
+
+#### Light HQ-SAM iOS 18 export
+
+If the original Light HQ-SAM stops at **1/3 FP16 · Loading model** with All,
+rebuild on the phone and try **Photo → Benchmark → Light HQ-SAM (iOS 18 export) →
+Quick encoder check (All)**. If all three variants finish, run **Compare encoders
+(All)** in the same submenu. Keep those timings under the iOS 18 export label.
+This comparison uses the `refiner_image_encoder_ios18_fp16.mlpackage`,
+`refiner_image_encoder_ios18_int8_weights.mlpackage`, and
+`refiner_image_encoder_ios18_palette6.mlpackage` files under `TinyMLApp/`.
+Like the other model packages, these are Git-ignored.
+
+If All stalls at **Loading model** and CPU + GPU loads the same variant, stop
+and relaunch the app. Run **Quick encoder check (CPU + Neural Engine)** for the
+same export. Record the variant and stage if it stalls, or the FP16 load time
+if it finishes. A second stall when the Neural Engine is allowed points toward
+the Neural Engine–eligible load path. If CPU + Neural Engine loads successfully,
+the stall is specific to the All configuration in these tests. Core ML chooses
+which operations use each available device.
+
+#### Mixed-precision EfficientViT-SAM L0
+
+For the mixed-precision comparison, put the three packages from the
+`efficientvit-sam-l0-mixed-precision-packages` export directory in the
+`TinyMLApp/` source folder. Their names are
+`efficientvit_sam_l0_mixed_baseline.mlpackage`,
+`efficientvit_sam_l0_mixed_int8_weights.mlpackage`, and
+`efficientvit_sam_l0_mixed_palette6.mlpackage`.
+Choose **Photo → Benchmark → EfficientViT-SAM L0 (Mixed precision) →
+Compare encoders (All)** to allow Core ML to use the CPU, GPU, and Neural
+Engine. Choose **Compare encoders (CPU only)** to match the original benchmark.
+All three variants use the same FP32 input tensor. The All setting lets Core ML
+choose where each operation runs.
+
 ### Run DAVIS on iPhone
 
 Choose the prepared `DAVIS-blackswan-benchmark` folder containing

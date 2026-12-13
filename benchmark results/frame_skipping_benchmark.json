@@ -1,0 +1,692 @@
+{
+  "results": [
+    {
+      "model_set": "fp32",
+      "name": "every_1 (baseline)",
+      "trigger": "interval",
+      "interval": 1,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 44,
+      "sam_calls": 44,
+      "refine_rate": 1.0,
+      "accepted_proposals": "132/132",
+      "trigger_reasons": {
+        "interval": 44
+      },
+      "confidence_quantiles": {
+        "min": 0.8910053968429565,
+        "p10": 0.9189922034740448,
+        "p50": 0.9439578056335449,
+        "p90": 0.9703495800495148,
+        "max": 0.9807863235473633
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 37,
+        "mean_object_iou": 0.9998818610889345,
+        "min_object_iou": 0.9862466725820763,
+        "per_object_global_iou": [
+          0.9999934380295715,
+          0.9998092529652494,
+          0.9999761364992245
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 108.16,
+        "median_ms": 108.12,
+        "effective_fps": 9.25
+      },
+      "eval_elapsed_s": 56.03
+    },
+    {
+      "model_set": "fp32",
+      "name": "every_2",
+      "trigger": "interval",
+      "interval": 2,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 22,
+      "sam_calls": 22,
+      "refine_rate": 0.5,
+      "accepted_proposals": "66/66",
+      "trigger_reasons": {
+        "interval": 22
+      },
+      "confidence_quantiles": {
+        "min": 0.8910053968429565,
+        "p10": 0.9203812956809998,
+        "p50": 0.9451157450675964,
+        "p90": 0.961090213060379,
+        "max": 0.9776053428649902
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 12,
+        "mean_object_iou": 0.9327827325807944,
+        "min_object_iou": 0.7066399835796388,
+        "per_object_global_iou": [
+          0.9275143424027562,
+          0.9491600549621028,
+          0.9031877623226612
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 68.84,
+        "median_ms": 68.8,
+        "effective_fps": 14.53
+      },
+      "eval_elapsed_s": 11.46
+    },
+    {
+      "model_set": "fp32",
+      "name": "every_3 (current app)",
+      "trigger": "interval",
+      "interval": 3,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 15,
+      "sam_calls": 15,
+      "refine_rate": 0.341,
+      "accepted_proposals": "45/45",
+      "trigger_reasons": {
+        "interval": 15
+      },
+      "confidence_quantiles": {
+        "min": 0.8891464471817017,
+        "p10": 0.9238765180110932,
+        "p50": 0.9469336867332458,
+        "p90": 0.9717873454093934,
+        "max": 0.979434072971344
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.9085487602200248,
+        "min_object_iou": 0.7084781097984711,
+        "per_object_global_iou": [
+          0.9149623414426533,
+          0.9348213304013194,
+          0.857203474998325
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 56.33,
+        "median_ms": 29.48,
+        "effective_fps": 17.75
+      },
+      "eval_elapsed_s": 10.44
+    },
+    {
+      "model_set": "fp32",
+      "name": "every_5",
+      "trigger": "interval",
+      "interval": 5,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 9,
+      "sam_calls": 9,
+      "refine_rate": 0.205,
+      "accepted_proposals": "27/27",
+      "trigger_reasons": {
+        "interval": 9
+      },
+      "confidence_quantiles": {
+        "min": 0.879692018032074,
+        "p10": 0.9178370237350464,
+        "p50": 0.9499940276145935,
+        "p90": 0.9712616443634033,
+        "max": 0.9793539047241211
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.8920808541479909,
+        "min_object_iou": 0.6661865322290241,
+        "per_object_global_iou": [
+          0.8930101789464441,
+          0.9197424474000846,
+          0.8439551694409444
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 45.6,
+        "median_ms": 29.48,
+        "effective_fps": 21.93
+      },
+      "eval_elapsed_s": 9.6
+    },
+    {
+      "model_set": "fp32",
+      "name": "every_10",
+      "trigger": "interval",
+      "interval": 10,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 5,
+      "sam_calls": 5,
+      "refine_rate": 0.114,
+      "accepted_proposals": "15/15",
+      "trigger_reasons": {
+        "interval": 5
+      },
+      "confidence_quantiles": {
+        "min": 0.879692018032074,
+        "p10": 0.9236325323581696,
+        "p50": 0.949965089559555,
+        "p90": 0.9717452883720398,
+        "max": 0.9794149994850159
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.8799254457323152,
+        "min_object_iou": 0.6661865322290241,
+        "per_object_global_iou": [
+          0.8778542025824156,
+          0.9133897729660985,
+          0.8288078158693835
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 38.46,
+        "median_ms": 29.48,
+        "effective_fps": 26.0
+      },
+      "eval_elapsed_s": 8.65
+    },
+    {
+      "model_set": "fp32",
+      "name": "smem_only (frame 30)",
+      "trigger": "smem_only",
+      "interval": 30,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 1,
+      "sam_calls": 1,
+      "refine_rate": 0.023,
+      "accepted_proposals": "3/3",
+      "trigger_reasons": {
+        "memory_write": 1
+      },
+      "confidence_quantiles": {
+        "min": 0.8798142075538635,
+        "p10": 0.9243374466896057,
+        "p50": 0.949982762336731,
+        "p90": 0.9701010823249817,
+        "max": 0.9825798273086548
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.8711226469712338,
+        "min_object_iou": 0.6661865322290241,
+        "per_object_global_iou": [
+          0.8718715302293015,
+          0.9053274697995912,
+          0.818906419129465
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 31.31,
+        "median_ms": 29.48,
+        "effective_fps": 31.94
+      },
+      "eval_elapsed_s": 7.84
+    },
+    {
+      "model_set": "fp32",
+      "name": "tracker_only (no SAM/DINO)",
+      "trigger": "never",
+      "interval": 999,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 0,
+      "sam_calls": 0,
+      "refine_rate": 0.0,
+      "accepted_proposals": "0/0",
+      "trigger_reasons": {},
+      "confidence_quantiles": {
+        "min": 0.8676868081092834,
+        "p10": 0.9072813808917999,
+        "p50": 0.9434023201465607,
+        "p90": 0.957792729139328,
+        "max": 0.9619301557540894
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.8338762122896498,
+        "min_object_iou": 0.6443408384504586,
+        "per_object_global_iou": [
+          0.7697248876073863,
+          0.8945798005904539,
+          0.8065296913674895
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 29.48,
+        "median_ms": 29.48,
+        "effective_fps": 33.92
+      },
+      "eval_elapsed_s": 7.5
+    },
+    {
+      "model_set": "fp32",
+      "name": "every_3 + iou_sam",
+      "trigger": "interval",
+      "interval": 3,
+      "skipped_policy": "iou_sam",
+      "conf_threshold": null,
+      "dino_calls": 15,
+      "sam_calls": 44,
+      "refine_rate": 1.0,
+      "accepted_proposals": "132/132",
+      "trigger_reasons": {
+        "interval": 15
+      },
+      "confidence_quantiles": {
+        "min": 0.8910053968429565,
+        "p10": 0.9127122342586518,
+        "p50": 0.9452399909496307,
+        "p90": 0.9608826816082001,
+        "max": 0.9746670126914978
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 10,
+        "mean_object_iou": 0.9838745500513983,
+        "min_object_iou": 0.772776377385668,
+        "per_object_global_iou": [
+          0.9979615746999304,
+          0.991162942929493,
+          0.9574185273713053
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 89.43,
+        "median_ms": 79.7,
+        "effective_fps": 11.18
+      },
+      "eval_elapsed_s": 15.86
+    },
+    {
+      "model_set": "fp32",
+      "name": "every_5 + iou_sam",
+      "trigger": "interval",
+      "interval": 5,
+      "skipped_policy": "iou_sam",
+      "conf_threshold": null,
+      "dino_calls": 9,
+      "sam_calls": 44,
+      "refine_rate": 1.0,
+      "accepted_proposals": "132/132",
+      "trigger_reasons": {
+        "interval": 9
+      },
+      "confidence_quantiles": {
+        "min": 0.8910053968429565,
+        "p10": 0.9127122342586518,
+        "p50": 0.9455218613147736,
+        "p90": 0.9612270414829254,
+        "max": 0.9746670126914978
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 9,
+        "mean_object_iou": 0.9807100236629324,
+        "min_object_iou": 0.6765019552079631,
+        "per_object_global_iou": [
+          0.9979615746999304,
+          0.9902622195938381,
+          0.9454158817478937
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 85.55,
+        "median_ms": 79.7,
+        "effective_fps": 11.69
+      },
+      "eval_elapsed_s": 15.3
+    },
+    {
+      "model_set": "fp32",
+      "name": "conf<0.90 max=10",
+      "trigger": "confidence",
+      "interval": 10,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": 0.9,
+      "dino_calls": 5,
+      "sam_calls": 5,
+      "refine_rate": 0.114,
+      "accepted_proposals": "15/15",
+      "trigger_reasons": {
+        "max_interval": 3,
+        "low_confidence": 1,
+        "memory_write": 1
+      },
+      "confidence_quantiles": {
+        "min": 0.8798142075538635,
+        "p10": 0.9257793843746185,
+        "p50": 0.9497690200805664,
+        "p90": 0.9718067288398743,
+        "max": 0.9825798273086548
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.8827295249248128,
+        "min_object_iou": 0.6661865322290241,
+        "per_object_global_iou": [
+          0.8897816102057265,
+          0.9126758891574586,
+          0.8292190993993073
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 38.46,
+        "median_ms": 29.48,
+        "effective_fps": 26.0
+      },
+      "eval_elapsed_s": 8.68
+    },
+    {
+      "model_set": "fp32",
+      "name": "conf<0.93 max=10",
+      "trigger": "confidence",
+      "interval": 10,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": 0.93,
+      "dino_calls": 11,
+      "sam_calls": 11,
+      "refine_rate": 0.25,
+      "accepted_proposals": "33/33",
+      "trigger_reasons": {
+        "max_interval": 3,
+        "low_confidence": 7,
+        "memory_write": 1
+      },
+      "confidence_quantiles": {
+        "min": 0.8845167756080627,
+        "p10": 0.9168513298034668,
+        "p50": 0.9505713284015656,
+        "p90": 0.97123863697052,
+        "max": 0.9831479787826538
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 4,
+        "mean_object_iou": 0.9057553324115484,
+        "min_object_iou": 0.6661865322290241,
+        "per_object_global_iou": [
+          0.9196488693168658,
+          0.9293202736624502,
+          0.8534790415179659
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 49.18,
+        "median_ms": 29.48,
+        "effective_fps": 20.33
+      },
+      "eval_elapsed_s": 10.14
+    },
+    {
+      "model_set": "fp32",
+      "name": "conf<0.95 max=10",
+      "trigger": "confidence",
+      "interval": 10,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": 0.95,
+      "dino_calls": 23,
+      "sam_calls": 23,
+      "refine_rate": 0.523,
+      "accepted_proposals": "69/69",
+      "trigger_reasons": {
+        "low_confidence": 21,
+        "memory_write": 1,
+        "max_interval": 1
+      },
+      "confidence_quantiles": {
+        "min": 0.8910053968429565,
+        "p10": 0.9166453003883361,
+        "p50": 0.9476174712181091,
+        "p90": 0.9699513137340545,
+        "max": 0.9831479787826538
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 14,
+        "mean_object_iou": 0.9460808803364187,
+        "min_object_iou": 0.7579288025889968,
+        "per_object_global_iou": [
+          0.9521951543018835,
+          0.9560683245078982,
+          0.9183277898841611
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 70.63,
+        "median_ms": 108.12,
+        "effective_fps": 14.16
+      },
+      "eval_elapsed_s": 11.75
+    },
+    {
+      "model_set": "fp32",
+      "name": "conf<0.93 max=15",
+      "trigger": "confidence",
+      "interval": 15,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": 0.93,
+      "dino_calls": 8,
+      "sam_calls": 8,
+      "refine_rate": 0.182,
+      "accepted_proposals": "24/24",
+      "trigger_reasons": {
+        "max_interval": 1,
+        "low_confidence": 6,
+        "memory_write": 1
+      },
+      "confidence_quantiles": {
+        "min": 0.8845167756080627,
+        "p10": 0.9200504720211029,
+        "p50": 0.9505713284015656,
+        "p90": 0.9710272789001465,
+        "max": 0.9831479787826538
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 2,
+        "mean_object_iou": 0.8990903200520226,
+        "min_object_iou": 0.6645068394528437,
+        "per_object_global_iou": [
+          0.9112167190304522,
+          0.9233293134730507,
+          0.8481467954890047
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 43.82,
+        "median_ms": 29.48,
+        "effective_fps": 22.82
+      },
+      "eval_elapsed_s": 9.05
+    },
+    {
+      "model_set": "selective_6bit",
+      "name": "every_1 (sel6bit)",
+      "trigger": "interval",
+      "interval": 1,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 44,
+      "sam_calls": 44,
+      "refine_rate": 1.0,
+      "accepted_proposals": "132/132",
+      "trigger_reasons": {
+        "interval": 44
+      },
+      "confidence_quantiles": {
+        "min": 0.8872625827789307,
+        "p10": 0.9182110130786896,
+        "p50": 0.9446728229522705,
+        "p90": 0.9677434265613556,
+        "max": 0.979820966720581
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.9615049551857278,
+        "min_object_iou": 0.6746987951807228,
+        "per_object_global_iou": [
+          0.9796635339473398,
+          0.9801536858258609,
+          0.9092913385826772
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 108.16,
+        "median_ms": 108.12,
+        "effective_fps": 9.25
+      },
+      "eval_elapsed_s": 48.37
+    },
+    {
+      "model_set": "selective_6bit",
+      "name": "every_3 (sel6bit)",
+      "trigger": "interval",
+      "interval": 3,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 15,
+      "sam_calls": 15,
+      "refine_rate": 0.341,
+      "accepted_proposals": "45/45",
+      "trigger_reasons": {
+        "interval": 15
+      },
+      "confidence_quantiles": {
+        "min": 0.8855612874031067,
+        "p10": 0.9184020519256592,
+        "p50": 0.9469911754131317,
+        "p90": 0.97081258893013,
+        "max": 0.9780515432357788
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.8998326630880469,
+        "min_object_iou": 0.6687741482262031,
+        "per_object_global_iou": [
+          0.8967000387354369,
+          0.932093544383053,
+          0.8520396379353958
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 56.33,
+        "median_ms": 29.48,
+        "effective_fps": 17.75
+      },
+      "eval_elapsed_s": 11.18
+    },
+    {
+      "model_set": "selective_6bit",
+      "name": "every_5 (sel6bit)",
+      "trigger": "interval",
+      "interval": 5,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": null,
+      "dino_calls": 9,
+      "sam_calls": 9,
+      "refine_rate": 0.205,
+      "accepted_proposals": "27/27",
+      "trigger_reasons": {
+        "interval": 9
+      },
+      "confidence_quantiles": {
+        "min": 0.881921112537384,
+        "p10": 0.9178327798843384,
+        "p50": 0.9481221735477448,
+        "p90": 0.9707276046276092,
+        "max": 0.9757994413375854
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.8862731221251035,
+        "min_object_iou": 0.6622349982033776,
+        "per_object_global_iou": [
+          0.8809601795452909,
+          0.920159151193634,
+          0.8396076877352883
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 45.6,
+        "median_ms": 29.48,
+        "effective_fps": 21.93
+      },
+      "eval_elapsed_s": 9.61
+    },
+    {
+      "model_set": "selective_6bit",
+      "name": "conf<0.93 max=10 (sel6bit)",
+      "trigger": "confidence",
+      "interval": 10,
+      "skipped_policy": "tracker_only",
+      "conf_threshold": 0.93,
+      "dino_calls": 11,
+      "sam_calls": 11,
+      "refine_rate": 0.25,
+      "accepted_proposals": "33/33",
+      "trigger_reasons": {
+        "low_confidence": 8,
+        "max_interval": 2,
+        "memory_write": 1
+      },
+      "confidence_quantiles": {
+        "min": 0.8865166902542114,
+        "p10": 0.9235509872436524,
+        "p50": 0.9476353526115417,
+        "p90": 0.9716306447982788,
+        "max": 0.9826593995094299
+      },
+      "vs_pytorch_every1": {
+        "evaluated_frames": 44,
+        "object_frame_pairs": 132,
+        "pixel_identical_frames": 0,
+        "mean_object_iou": 0.8978468262876249,
+        "min_object_iou": 0.6622349982033776,
+        "per_object_global_iou": [
+          0.9124998474623842,
+          0.9249391641397782,
+          0.8383369543748765
+        ]
+      },
+      "projected_iphone17_fp16_all": {
+        "mean_ms": 49.18,
+        "median_ms": 29.48,
+        "effective_fps": 20.33
+      },
+      "eval_elapsed_s": 9.46
+    }
+  ]
+}

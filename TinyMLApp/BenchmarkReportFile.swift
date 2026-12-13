@@ -46,7 +46,7 @@ nonisolated enum TrackingBenchmarkReport {
         let keys: Set<String> = [
             "mode", "clip", "configuration", "device", "iOS", "buildConfiguration", "precision",
             "computeUnits", "width", "height", "trackerWidth", "trackerHeight", "objects",
-            "fixtureFrameCount", "benchmarkFrameLimit", "refinementInterval", "skippedFramePolicy",
+            "fixtureFrameCount", "benchmarkFrameLimit", "refinementInterval", "decoupledRefinement", "skippedFramePolicy",
             "warmupSteps", "prewarmPasses", "framePreprocessingTimed", "referenceSeedComputedOnDevice"
         ]
         let live = mode == "live"

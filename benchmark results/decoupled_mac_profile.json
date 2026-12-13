@@ -1,0 +1,183 @@
+{
+  "demoModes" : [
+    {
+      "asyncCommitted" : 0,
+      "asyncDispatched" : 0,
+      "asyncRefinementMeanMs" : 0,
+      "cadence" : 1,
+      "computeUnits" : "CPU only",
+      "decoupled" : false,
+      "maxMs" : 268.54141661897302,
+      "meanIoU" : 0.99962966418967647,
+      "meanMs" : 259.19810984950431,
+      "medianMs" : 260.60325000435114,
+      "minIoU" : 0.98154362416107388,
+      "mode" : "sync_every1",
+      "p90Ms" : 263.86445830576122,
+      "prewarmMs" : {
+        "dino" : [
+          62.192291603423655
+        ],
+        "refinerDecoder" : [
+          50.747750094160438
+        ],
+        "refinerEncoder" : [
+          121.65916664525867
+        ],
+        "trackerMemoryWrite" : [
+          7.2056667413562536
+        ],
+        "trackerStep" : [
+          59.147916734218597
+        ],
+        "trackerStepLongMemory2x" : [
+          57.63675004709512
+        ]
+      },
+      "seedMs" : 59.651750023476779,
+      "stageMediansMs" : {
+        "dino" : 52.208166685886681,
+        "otherTrackingWork" : 0.043166568502783775,
+        "refinerDecoder" : 38.448625011369586,
+        "refinerEncoder" : 103.24075003154576,
+        "swiftCoarseMaskProcessing" : 2.4842916755005717,
+        "swiftDinoFeatureRead" : 0.051416573114693165,
+        "swiftLongTermMemory" : 1.7884166445583105,
+        "swiftMemoryMaskPacking" : 1.1294583091512322,
+        "swiftRefinementMaskProcessing" : 6.6638750722631812,
+        "swiftShortTermMemory" : 2.4428332690149546,
+        "swiftTrackerInputPacking" : 0.81187498290091753,
+        "trackerMemoryWrite" : 4.1583749698475003,
+        "trackerStep" : 48.392583266831934
+      },
+      "wallTotalMs" : 13440.697208396159
+    },
+    {
+      "asyncCommitted" : 0,
+      "asyncDispatched" : 0,
+      "asyncRefinementMeanMs" : 0,
+      "cadence" : 3,
+      "computeUnits" : "CPU only",
+      "decoupled" : false,
+      "maxMs" : 266.69887499883771,
+      "meanIoU" : 0.99997461634184293,
+      "meanMs" : 127.17773483812131,
+      "medianMs" : 60.334854177199304,
+      "minIoU" : 0.99917081260364837,
+      "mode" : "sync_every3",
+      "p90Ms" : 260.44195832218975,
+      "prewarmMs" : {
+        "dino" : [
+          63.288250006735325
+        ],
+        "refinerDecoder" : [
+          47.802958404645324
+        ],
+        "refinerEncoder" : [
+          115.03529164474458
+        ],
+        "trackerMemoryWrite" : [
+          5.2247083513066173
+        ],
+        "trackerStep" : [
+          56.834249990060925
+        ],
+        "trackerStepLongMemory2x" : [
+          55.575833306647837
+        ]
+      },
+      "seedMs" : 56.20299989823252,
+      "stageMediansMs" : {
+        "dino" : 52.4773332872428,
+        "otherTrackingWork" : 0.032249954529106617,
+        "refinerDecoder" : 38.106979220174253,
+        "refinerEncoder" : 103.32060419023037,
+        "swiftCoarseMaskProcessing" : 2.4877917021512985,
+        "swiftDinoFeatureRead" : 0.049270805902779102,
+        "swiftLongTermMemory" : 1.8497499404475093,
+        "swiftMemoryMaskPacking" : 1.1204583570361137,
+        "swiftRefinementMaskProcessing" : 6.6032499889843166,
+        "swiftShortTermMemory" : 2.4470833595842123,
+        "swiftTrackerInputPacking" : 0.63366664107888937,
+        "trackerMemoryWrite" : 4.0446249768137932,
+        "trackerStep" : 48.161125043407083
+      },
+      "wallTotalMs" : 7564.0919583383948
+    },
+    {
+      "asyncCommitted" : 10,
+      "asyncDispatched" : 11,
+      "asyncRefinementMeanMs" : 263.10415000189096,
+      "cadence" : 1,
+      "computeUnits" : "CPU only",
+      "decoupled" : true,
+      "maxMs" : 82.337750005535781,
+      "meanIoU" : 0.84835375589316508,
+      "meanMs" : 69.976363637992606,
+      "medianMs" : 69.570708379615098,
+      "minIoU" : 0.66618653222902413,
+      "mode" : "decoupled_every1",
+      "p90Ms" : 73.207000037655234,
+      "prewarmMs" : {
+        "dino" : [
+          63.597416621632874
+        ],
+        "refinerDecoder" : [
+          49.51454175170511
+        ],
+        "refinerEncoder" : [
+          111.92829173523933
+        ],
+        "trackerMemoryWrite" : [
+          6.4341250108554959
+        ],
+        "trackerStep" : [
+          56.226124987006187
+        ],
+        "trackerStepLongMemory2x" : [
+          55.126624996773899
+        ]
+      },
+      "seedMs" : 74.997166753746569,
+      "stageMediansMs" : {
+        "asyncRefinementDispatched" : 1,
+        "asyncRefinementElapsedMs" : 261.25960412900895,
+        "otherTrackingWork" : 0.036791665479540825,
+        "swiftAsyncRefinementCommit" : 0.00045838532969355583,
+        "swiftCoarseMaskProcessing" : 2.5005416246131063,
+        "swiftMemoryMaskPacking" : 1.1842499952763319,
+        "swiftShortTermMemory" : 2.5766249746084213,
+        "swiftTrackerInputPacking" : 0.62879163306206465,
+        "trackerMemoryWrite" : 4.8826250713318586,
+        "trackerStep" : 57.282291701994836
+      },
+      "wallTotalMs" : 4909.7665000008419
+    }
+  ],
+  "live30fpsSimulation" : [
+    {
+      "asyncDispatched" : 0,
+      "cameraDroppedFrames" : 76,
+      "cameraEmitted" : 90,
+      "decoupled" : false,
+      "dropRate" : 0.84444444444444444,
+      "meanMs" : 255.63464582332276,
+      "medianMs" : 256.95725000696257,
+      "mode" : "live30fps_sync",
+      "p90Ms" : 260.62841666862369,
+      "trackerProcessed" : 14
+    },
+    {
+      "asyncDispatched" : 12,
+      "cameraDroppedFrames" : 42,
+      "cameraEmitted" : 90,
+      "decoupled" : true,
+      "dropRate" : 0.46666666666666667,
+      "meanMs" : 71.205278642689038,
+      "medianMs" : 71.38902076985687,
+      "mode" : "live30fps_decoupled",
+      "p90Ms" : 75.446041650138795,
+      "trackerProcessed" : 48
+    }
+  ]
+}

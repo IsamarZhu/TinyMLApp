@@ -145,6 +145,7 @@ struct LiveTrackingView: View {
     let cadence: RefinementCadence
     let compute: TrackingCompute
     var prewarmPasses = 0
+    var decoupledRefinement = true
     @Environment(\.scenePhase) private var scenePhase
     @State private var camera = TrackingCamera()
     @State private var task: Task<Void, Never>?
@@ -363,7 +364,8 @@ struct LiveTrackingView: View {
                 let onStageTiming: ((TrackingFrameProfile) async -> Void)? = benchmark
                     ? { frameStages.append($0) } : nil
                 let (initialization, times) = try await TrackingReplay(resources: resources, compute: compute).run(
-                    prewarmPasses: prewarmPasses, cadence: cadence, firstFrame: frozen.rgb, boxes: boxes.map { frozen.modelBox($0) },
+                    prewarmPasses: prewarmPasses, cadence: cadence, decoupledRefinement: decoupledRefinement,
+                    firstFrame: frozen.rgb, boxes: boxes.map { frozen.modelBox($0) },
                     nextFrame: {
                         if benchmark, await MainActor.run(body: { finishRequested }) { return nil }
                         guard let frame = await camera.next() else { return nil }
@@ -409,7 +411,9 @@ struct LiveTrackingView: View {
                         "trackerWidth": TrackingFixture.demo.trackerWidth, "trackerHeight": TrackingFixture.demo.trackerHeight,
                         "benchmarkFrameLimit": benchmarkLimit,
                         "objects": boxes.count, "warmupSteps": 0, "prewarmPasses": prewarmPasses,
-                        "refinementInterval": cadence.rawValue, "skippedFramePolicy": "tracker_only",
+                        "refinementInterval": cadence.rawValue,
+                        "decoupledRefinement": decoupledRefinement,
+                        "skippedFramePolicy": decoupledRefinement ? "async_tracker_only" : "tracker_only",
                         "seedInitializationMs": initialization, "framePreprocessingTimed": true,
                         "cameraCaptureTimed": false, "overlayRenderingTimed": false,
                         "referenceSeedComputedOnDevice": true

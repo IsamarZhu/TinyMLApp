@@ -1,0 +1,18 @@
+[
+  {
+    "model": "DeAOTTVideoStep",
+    "source": "/Users/mayakrolik/code/6.5940/TinyMLApp/TinyMLApp/DeAOTTVideoStep_FP32.mlpackage",
+    "destination": "/Users/mayakrolik/code/6.5940/TinyMLApp/coreML conversion/palettized/selective_6bit/DeAOTTVideoStep_selective_6bit.mlpackage",
+    "precision": "FP32",
+    "nbits": 6,
+    "mode": "kmeans",
+    "granularity": "per_tensor",
+    "group_size": null,
+    "orig_bytes": 33705656,
+    "orig_weight_bytes": 33137216,
+    "palettized_bytes": 6061598,
+    "palettized_weight_bytes": 5484416,
+    "compression_ratio": 5.561,
+    "seconds": 18.7
+  }
+]

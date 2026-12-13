@@ -367,10 +367,87 @@ nonisolated struct TrackingReplay: Sendable {
         return times
     }
 
+    private struct RefinementOutput: Sendable {
+        let frameIndex: Int
+        let labels: [UInt8]
+        let tokens: [Float]
+        let currentKV: [[Float]]
+        let writeMemory: Bool
+        let elapsedMs: Double
+    }
+
+    private final class RefinerModels: @unchecked Sendable {
+        let encoder: MLModel
+        let decoder: MLModel
+        let appearance: MLModel
+        let writer: MLModel
+
+        init(encoder: MLModel, decoder: MLModel, appearance: MLModel, writer: MLModel) {
+            self.encoder = encoder
+            self.decoder = decoder
+            self.appearance = appearance
+            self.writer = writer
+        }
+    }
+
+    private final class RefinementCoordinator: @unchecked Sendable {
+        private let lock = NSLock()
+        private var busy = false
+        private var completed: RefinementOutput?
+        private var currentTask: Task<Void, Never>?
+
+        var isBusy: Bool { lock.withLock { busy } }
+
+        func tryStart(_ work: @escaping @Sendable () async -> RefinementOutput?) -> Bool {
+            let started = lock.withLock { () -> Bool in
+                guard !busy else { return false }
+                busy = true
+                return true
+            }
+            guard started else { return false }
+            let task = Task.detached(priority: .utility) {
+                let result = await work()
+                self.lock.withLock {
+                    if let result { self.completed = result }
+                    self.busy = false
+                    self.currentTask = nil
+                }
+            }
+            lock.withLock {
+                if busy { currentTask = task }
+            }
+            return true
+        }
+
+        func takeCompleted() -> RefinementOutput? {
+            lock.withLock {
+                defer { completed = nil }
+                return completed
+            }
+        }
+
+        func cancel() {
+            let task = lock.withLock { () -> Task<Void, Never>? in
+                let t = currentTask
+                currentTask = nil
+                busy = false
+                completed = nil
+                return t
+            }
+            task?.cancel()
+        }
+    }
+
     /// `prewarmPasses > 0` is a test mode: after loading, each model runs that many throwaway
     /// predictions before the seed. Their cost is reported in `TrackingInitialization.prewarmMs`
     /// and is not part of the seed or per-frame timings.
+    ///
+    /// When `decoupledRefinement` is true, `DeAOTTVideoStep` and `DeAOTTMemoryWrite` run on every
+    /// incoming frame without waiting for `DinoV2Small` + `EfficientViTSamL0`. Refinement executes
+    /// asynchronously in the background when idle and retroactively upgrades short-term memory (if
+    /// still within the 2-frame window) and long-term SMem banks upon completion.
     func run(warmup: Int = 0, prewarmPasses: Int = 0, cadence: RefinementCadence = .everyFrame,
+             decoupledRefinement: Bool = false,
              firstFrame: Data? = nil, boxes: [CGRect] = [],
              nextFrame: (() async -> Data?)? = nil, liveBenchmarkLimit: Int? = nil,
              onInitialization: ((TrackingInitialization) async -> Void)? = nil,
@@ -391,6 +468,8 @@ nonisolated struct TrackingReplay: Sendable {
         let encoder = try measured("refinerEncoder", &loadTimes) { try model("EfficientViTSamL0Encoder") }
         let decoder = try measured("refinerDecoder", &loadTimes) { try model("EfficientViTSamL0Decoder") }
         let appearance = try measured("dino", &loadTimes) { try model("DinoV2Small") }
+        // Dedicated writer for the background refiner so fast tracker steps never contend on `writer`.
+        let asyncWriter = decoupledRefinement ? try model("DeAOTTMemoryWrite") : writer
         let reference = try firstFrame.map { _ in
             try measured("trackerReference", &loadTimes) { try model("DeAOTTReference") }
         }
@@ -398,6 +477,7 @@ nonisolated struct TrackingReplay: Sendable {
             ? try prewarm(passes: prewarmPasses, tracker: tracker, writer: writer, encoder: encoder,
                           decoder: decoder, appearance: appearance, reference: reference)
             : [:]
+        let refinerModels = RefinerModels(encoder: encoder, decoder: decoder, appearance: appearance, writer: asyncWriter)
         func replay(_ count: Int, warmingUp: Bool) async throws -> (Double, [Double]) {
             let started = ProcessInfo.processInfo.systemUptime
             var seedTimes: [String: Double] = [:]
@@ -457,7 +537,7 @@ nonisolated struct TrackingReplay: Sendable {
                     }
                 }
             }
-            var recent = [short]
+            var recent: [(frame: Int, spatial: [[Float]])] = [(0, short)]
             let initializationMS = 1000 * (ProcessInfo.processInfo.systemUptime - started)
             if !warmingUp {
                 await onInitialization?(TrackingInitialization(modelLoadMs: loadTimes, seedStageMs: seedTimes,
@@ -469,6 +549,9 @@ nonisolated struct TrackingReplay: Sendable {
             var times: [Double] = []
             var index = 1
             var schedule = RefinementSchedule(cadence: cadence)
+            var asyncMemoryPending = false
+            let coordinator = RefinementCoordinator()
+            defer { coordinator.cancel() }
             let limit = nextFrame == nil ? count - 1 : (liveBenchmarkLimit ?? Int.max)
             while index <= limit {
                 try Task.checkCancellation()
@@ -480,20 +563,47 @@ nonisolated struct TrackingReplay: Sendable {
                 let start: TimeInterval
                 let image: MLMultiArray
                 let refinement: (image: MLMultiArray, dino: MLMultiArray)?
+
+                if decoupledRefinement, let completed = coordinator.takeCompleted() {
+                    stageTiming.measure("swiftAsyncRefinementCommit") {
+                        if let recentSlot = recent.firstIndex(where: { $0.frame == completed.frameIndex }) {
+                            recent[recentSlot].spatial = spatialMemory(completed.currentKV)
+                            short = recent[0].spatial
+                        }
+                        if completed.writeMemory {
+                            let resized = nearest(completed.labels, (fixture.height, fixture.width),
+                                                  (fixture.trackerHeight, fixture.trackerWidth))
+                            let gridLabels = nearest(resized, (fixture.trackerHeight, fixture.trackerWidth),
+                                                     (fixture.gridHeight, fixture.gridWidth))
+                            for object in 0...objectCount {
+                                let cells = gridLabels.indices.filter { Int(gridLabels[$0]) == object }
+                                guard !cells.isEmpty,
+                                      let vector = descriptor(completed.labels.map({ Int($0) == object }), completed.tokens) else {
+                                    continue
+                                }
+                                let entry = Entry(frame: completed.frameIndex, descriptor: vector,
+                                                  features: sliceMemory(completed.currentKV, cells))
+                                update(&banks[object], entry: entry, vector: vector)
+                            }
+                        }
+                    }
+                    stageTiming.record("asyncRefinementElapsedMs", milliseconds: completed.elapsedMs)
+                }
+
                 if let nextFrame {
                     guard let next = await nextFrame() else { break }
                     try Task.checkCancellation()
                     frame = next
                     start = ProcessInfo.processInfo.systemUptime
                     let prepared = try stageTiming.measure("swiftFramePreprocessing") {
-                        try prepare(next, refine: plan.refine)
+                        try prepare(next, refine: !decoupledRefinement && plan.refine)
                     }
                     image = prepared.tracker
                     refinement = prepared.refinement
                 } else {
-                    frame = !warmingUp && preview ? try data("rgb_\(index).bin") : Data()
+                    frame = !warmingUp && (preview || decoupledRefinement) ? try data("rgb_\(index).bin") : Data()
                     image = try array(floats("tracker_\(index).bin"), [1, 3, fixture.trackerHeight, fixture.trackerWidth])
-                    if plan.refine {
+                    if !decoupledRefinement && plan.refine {
                         refinement = (
                             try array(floats("refiner_\(index).bin"), [1, 3, 512, 512]),
                             try array(floats("dino_\(index).bin"), [1, 3, fixture.dinoRows * 14, fixture.dinoCols * 14])
@@ -527,9 +637,68 @@ nonisolated struct TrackingReplay: Sendable {
                     return (scores, coarse)
                 }
 
+                let currentK = try output(prediction, "current_k")
+                let currentV = try output(prediction, "current_v")
+
                 let features: [Float]?
                 let labels: [UInt8]
-                if let refinement {
+                if decoupledRefinement {
+                    features = nil
+                    labels = coarse
+                    if index.isMultiple(of: 30) { asyncMemoryPending = true }
+                    let due = (index - 1).isMultiple(of: cadence.rawValue) || asyncMemoryPending
+                    if due && !coordinator.isBusy {
+                        let jobIndex = index
+                        let jobWriteMem = asyncMemoryPending
+                        let jobFrame = frame
+                        let jobCoarse = coarse
+                        let jobScores = scores
+                        let jobK = values(currentK)
+                        let jobV = values(currentV)
+                        let isLiveSource = nextFrame != nil
+                        let launched = coordinator.tryStart {
+                            let bgInterval = trackingSignposter.beginInterval("asyncRefinement", "\(jobIndex)")
+                            defer { trackingSignposter.endInterval("asyncRefinement", bgInterval) }
+                            let bgStart = ProcessInfo.processInfo.systemUptime
+                            do {
+                                try Task.checkCancellation()
+                                let refPair: (image: MLMultiArray, dino: MLMultiArray)
+                                if isLiveSource {
+                                    refPair = try self.prepareRefinement(jobFrame)
+                                } else {
+                                    refPair = (
+                                        try self.array(self.floats("refiner_\(jobIndex).bin"), [1, 3, 512, 512]),
+                                        try self.array(self.floats("dino_\(jobIndex).bin"),
+                                                       [1, 3, self.fixture.dinoRows * 14, self.fixture.dinoCols * 14])
+                                    )
+                                }
+                                try Task.checkCancellation()
+                                let dinoOut = try self.infer(refinerModels.appearance, ["image": refPair.dino])
+                                let tokens = self.values(try self.output(dinoOut, "patch_tokens"))
+                                var dummyTiming = ModelStepTiming(enabled: false)
+                                let refined = try self.refine(jobCoarse, jobScores, tokens, refPair.image,
+                                                              refinerModels.encoder, refinerModels.decoder,
+                                                              timing: &dummyTiming)
+                                try Task.checkCancellation()
+                                let maskInput = try self.oneHot(refined)
+                                let written = try self.infer(refinerModels.writer, ["one_hot": maskInput])
+                                let idV = self.values(try self.output(written, "id_v"))
+                                let elapsedMs = 1000 * (ProcessInfo.processInfo.systemUptime - bgStart)
+                                return RefinementOutput(
+                                    frameIndex: jobIndex, labels: refined, tokens: tokens,
+                                    currentKV: [jobK, jobV, idV], writeMemory: jobWriteMem,
+                                    elapsedMs: elapsedMs
+                                )
+                            } catch {
+                                return nil
+                            }
+                        }
+                        if launched {
+                            if jobWriteMem { asyncMemoryPending = false }
+                            stageTiming.record("asyncRefinementDispatched", milliseconds: 1)
+                        }
+                    }
+                } else if let refinement {
                     let dinoOutput = try stageTiming.measure("dino") {
                         try infer(appearance, ["image": refinement.dino])
                     }
@@ -558,15 +727,15 @@ nonisolated struct TrackingReplay: Sendable {
                     try infer(writer, ["one_hot": maskInput])
                 }
                 let current = try stageTiming.measure("swiftShortTermMemory") {
-                    let current = [try output(prediction, "current_k"), try output(prediction, "current_v"),
-                                       try output(written, "id_v")].map(values)
-                    recent.append(spatialMemory(current))
+                    let current = [values(currentK), values(currentV),
+                                       values(try output(written, "id_v"))]
+                    recent.append((index, spatialMemory(current)))
                     if recent.count > 2 { recent.removeFirst() }
-                    short = recent[0]
+                    short = recent[0].spatial
                     return current
                 }
 
-                if plan.writeMemory, let features {
+                if !decoupledRefinement, plan.writeMemory, let features {
                     stageTiming.measure("swiftLongTermMemory") {
                         let gridLabels = nearest(inputLabels, (fixture.trackerHeight, fixture.trackerWidth), (fixture.gridHeight, fixture.gridWidth))
                         for object in 0...objectCount {
@@ -584,11 +753,13 @@ nonisolated struct TrackingReplay: Sendable {
                     if nextFrame == nil || liveBenchmarkLimit != nil { times.append(elapsed) }
                     if stageTiming.enabled {
                         var stages = stageTiming.milliseconds
-                        stages["otherTrackingWork"] = max(0, elapsed - stages.values.reduce(0, +))
+                        let overheadKeys = ["asyncRefinementElapsedMs", "asyncRefinementDispatched"]
+                        let timedSum = stages.filter { !overheadKeys.contains($0.key) }.values.reduce(0, +)
+                        stages["otherTrackingWork"] = max(0, elapsed - timedSum)
                         await onStageTiming?(TrackingFrameProfile(
                             index: index, milliseconds: stages,
                             longTermTokens: inputs["long_k"]?.shape[0].intValue ?? 0,
-                            longTermWriteScheduled: plan.writeMemory
+                            longTermWriteScheduled: decoupledRefinement ? asyncMemoryPending : plan.writeMemory
                         ))
                     }
                 }
@@ -627,8 +798,7 @@ nonisolated struct TrackingReplay: Sendable {
         return try array(encoded, [1, 11, fixture.trackerHeight, fixture.trackerWidth])
     }
 
-    private func prepare(_ rgb: Data, refine: Bool) throws
-        -> (tracker: MLMultiArray, refinement: (image: MLMultiArray, dino: MLMultiArray)?) {
+    private func normalizedPlanes(_ rgb: Data) throws -> [[Float]] {
         guard rgb.count == pixels * 3 else { throw TrackingReplayError.invalid("Unexpected camera frame size.") }
         let bytes = [UInt8](rgb)
         let means: [Float] = [0.485, 0.456, 0.406], deviations: [Float] = [0.229, 0.224, 0.225]
@@ -639,18 +809,31 @@ nonisolated struct TrackingReplay: Sendable {
                 planes[channel][pixel] = (intensity - means[channel]) / deviations[channel]
             }
         }
-        func input(height: Int, width: Int, pad: Bool = false) throws -> MLMultiArray {
-            let values = planes.flatMap { plane in
-                let resized = resize(plane, from: (fixture.height, fixture.width), to: (height, width),
-                                     offset: 0, aligned: false)
-                return pad ? resized + [Float](repeating: 0, count: (512 - height) * width) : resized
-            }
-            return try array(values, [1, 3, pad ? 512 : height, width])
+        return planes
+    }
+
+    private func resizedInput(_ planes: [[Float]], height: Int, width: Int, pad: Bool = false) throws -> MLMultiArray {
+        let values = planes.flatMap { plane in
+            let resized = resize(plane, from: (fixture.height, fixture.width), to: (height, width),
+                                 offset: 0, aligned: false)
+            return pad ? resized + [Float](repeating: 0, count: (512 - height) * width) : resized
         }
-        let tracker = try input(height: fixture.trackerHeight, width: fixture.trackerWidth)
+        return try array(values, [1, 3, pad ? 512 : height, width])
+    }
+
+    private func prepare(_ rgb: Data, refine: Bool) throws
+        -> (tracker: MLMultiArray, refinement: (image: MLMultiArray, dino: MLMultiArray)?) {
+        let planes = try normalizedPlanes(rgb)
+        let tracker = try resizedInput(planes, height: fixture.trackerHeight, width: fixture.trackerWidth)
         guard refine else { return (tracker, nil) }
-        return (tracker, (try input(height: 288, width: 512, pad: true),
-                          try input(height: fixture.dinoRows * 14, width: fixture.dinoCols * 14)))
+        return (tracker, (try resizedInput(planes, height: 288, width: 512, pad: true),
+                          try resizedInput(planes, height: fixture.dinoRows * 14, width: fixture.dinoCols * 14)))
+    }
+
+    private func prepareRefinement(_ rgb: Data) throws -> (image: MLMultiArray, dino: MLMultiArray) {
+        let planes = try normalizedPlanes(rgb)
+        return (try resizedInput(planes, height: 288, width: 512, pad: true),
+                try resizedInput(planes, height: fixture.dinoRows * 14, width: fixture.dinoCols * 14))
     }
 
     private func seedLabels(boxes: [CGRect], image: MLMultiArray, encoder: MLModel, decoder: MLModel) throws -> [UInt8] {

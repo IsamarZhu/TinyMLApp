@@ -1,0 +1,1457 @@
+{
+  "cadence": 1,
+  "baseline_fp32": {
+    "sizes": {
+      "DeAOTTVideoStep": {
+        "total_bytes": 33705656,
+        "weight_bytes": 33137216
+      },
+      "DeAOTTMemoryWrite": {
+        "total_bytes": 3789946,
+        "weight_bytes": 3785152
+      },
+      "DeAOTTReference": {
+        "total_bytes": 14676654,
+        "weight_bytes": 14591232
+      },
+      "EfficientViTSamL0Encoder": {
+        "total_bytes": 123031247,
+        "weight_bytes": 122902208
+      },
+      "EfficientViTSamL0Decoder": {
+        "total_bytes": 41509702,
+        "weight_bytes": 41421568
+      }
+    },
+    "total_bytes": 216713205,
+    "vs_pytorch": {
+      "evaluated_frames": 44,
+      "object_frame_pairs": 132,
+      "pixel_identical_frames": 37,
+      "mean_object_iou": 0.9998818610889345,
+      "min_object_iou": 0.9862466725820763,
+      "per_object_global_iou": [
+        0.9999934380295715,
+        0.9998092529652494,
+        0.9999761364992245
+      ],
+      "elapsed_s": 55.62
+    }
+  },
+  "experiments": [
+    {
+      "tag": "fp32_kmeans_2bit_pt",
+      "sizes": {
+        "DeAOTTVideoStep": {
+          "total_bytes": 2823882,
+          "weight_bytes": 2246912,
+          "compression_ratio": 11.936
+        },
+        "DeAOTTMemoryWrite": {
+          "total_bytes": 246739,
+          "weight_bytes": 241792,
+          "compression_ratio": 15.36
+        },
+        "DeAOTTReference": {
+          "total_bytes": 1129168,
+          "weight_bytes": 1037888,
+          "compression_ratio": 12.998
+        },
+        "EfficientViTSamL0Encoder": {
+          "total_bytes": 8085853,
+          "weight_bytes": 7947968,
+          "compression_ratio": 15.216
+        },
+        "EfficientViTSamL0Decoder": {
+          "total_bytes": 2764223,
+          "weight_bytes": 2669248,
+          "compression_ratio": 15.017
+        }
+      },
+      "stage_fidelity": {
+        "DeAOTTReference": {
+          "key": {
+            "mae": 1.2404308147332177,
+            "rmse": 1.551550602064851,
+            "max_abs": 6.6717307567596436,
+            "cosine": 0.2862557030287508,
+            "finite": true
+          },
+          "value": {
+            "mae": 0.5018820618546731,
+            "rmse": 0.8658551205076513,
+            "max_abs": 10.684455394744873,
+            "cosine": 0.4782742719026803,
+            "finite": true
+          },
+          "id_value": {
+            "mae": 0.2000769614574598,
+            "rmse": 0.36943186579165166,
+            "max_abs": 5.328380264341831,
+            "cosine": 0.6655502368032429,
+            "finite": true
+          }
+        },
+        "DeAOTTMemoryWrite": {
+          "id_v": {
+            "mae": 0.200076972270722,
+            "rmse": 0.369431893412281,
+            "max_abs": 5.328380741178989,
+            "cosine": 0.6655502138031658,
+            "finite": true
+          }
+        },
+        "DeAOTTVideoStep": {
+          "mask_logits": {
+            "mae": 2.0362592181530146,
+            "rmse": 3.0223915651911,
+            "max_abs": 16.068195819854736,
+            "cosine": 0.8494424681189018,
+            "finite": true
+          },
+          "current_k": {
+            "mae": 1.2407870387658693,
+            "rmse": 1.552181734102599,
+            "max_abs": 6.74159836769104,
+            "cosine": 0.2856329599125951,
+            "finite": true
+          },
+          "current_v": {
+            "mae": 0.5019290703386032,
+            "rmse": 0.8651230004557013,
+            "max_abs": 11.383768558502197,
+            "cosine": 0.48013160792843146,
+            "finite": true
+          },
+          "frame1_coarse_mask_iou_vs_fp32": 0.0
+        },
+        "EfficientViTSamL0Encoder": {
+          "mean_embedding_cosine": 0.3257944931972486,
+          "mean_embedding_mae": 0.08436029247899735
+        },
+        "EfficientViTSamL0_paired": {
+          "mean_mask_logits_mae": 15.211107851266556,
+          "mean_mask_logits_cosine": 0.8291054230714885,
+          "mean_standalone_mask_iou_vs_fp32": 0.0015306197717785868
+        }
+      },
+      "end_to_end": [
+        {
+          "scope": "deaot_only",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference"
+          ],
+          "total_5model_bytes": 168740738,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.0,
+            "min_object_iou": 0.0,
+            "per_object_global_iou": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "elapsed_s": 9.2
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.0,
+            "min_object_iou": 0.0,
+            "per_object_global_iou": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "scope": "sam_only",
+          "palettized_models": [
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 63022332,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.12875310248025634,
+            "min_object_iou": 0.0,
+            "per_object_global_iou": [
+              0.038840158352680496,
+              0.20278064509263496,
+              0.22424794895168643
+            ],
+            "elapsed_s": 47.4
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.1287556336100557,
+            "min_object_iou": 0.0,
+            "per_object_global_iou": [
+              0.03884004871942158,
+              0.20280338023372144,
+              0.22426225676386374
+            ]
+          }
+        },
+        {
+          "scope": "deaot_plus_sam",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference",
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 15049865,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.0,
+            "min_object_iou": 0.0,
+            "per_object_global_iou": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "elapsed_s": 8.77
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.0,
+            "min_object_iou": 0.0,
+            "per_object_global_iou": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tag": "fp32_kmeans_4bit_pgc32",
+      "sizes": {
+        "DeAOTTVideoStep": {
+          "total_bytes": 12403135,
+          "weight_bytes": 12247808,
+          "compression_ratio": 2.718
+        },
+        "DeAOTTMemoryWrite": {
+          "total_bytes": 484694,
+          "weight_bytes": 479680,
+          "compression_ratio": 7.819
+        },
+        "DeAOTTReference": {
+          "total_bytes": 2114426,
+          "weight_bytes": 2022784,
+          "compression_ratio": 6.941
+        },
+        "EfficientViTSamL0Encoder": {
+          "total_bytes": 15913942,
+          "weight_bytes": 15774528,
+          "compression_ratio": 7.731
+        },
+        "EfficientViTSamL0Decoder": {
+          "total_bytes": 27409515,
+          "weight_bytes": 27314624,
+          "compression_ratio": 1.514
+        }
+      },
+      "stage_fidelity": {
+        "DeAOTTReference": {
+          "key": {
+            "mae": 0.3718523274919669,
+            "rmse": 0.4683585763681021,
+            "max_abs": 2.194763720035553,
+            "cosine": 0.9479544822880396,
+            "finite": true
+          },
+          "value": {
+            "mae": 0.15268190768503162,
+            "rmse": 0.2763126727307934,
+            "max_abs": 3.7727818489074707,
+            "cosine": 0.9581862976213036,
+            "finite": true
+          },
+          "id_value": {
+            "mae": 0.0345402363234384,
+            "rmse": 0.05883597882652062,
+            "max_abs": 1.5985331535339355,
+            "cosine": 0.9887794741056098,
+            "finite": true
+          }
+        },
+        "DeAOTTMemoryWrite": {
+          "id_v": {
+            "mae": 0.03454024416200327,
+            "rmse": 0.05883599090132453,
+            "max_abs": 1.5985336303710938,
+            "cosine": 0.9887794695348954,
+            "finite": true
+          }
+        },
+        "DeAOTTVideoStep": {
+          "mask_logits": {
+            "mae": 0.3972939079269021,
+            "rmse": 0.5194216560397756,
+            "max_abs": 3.905832313001156,
+            "cosine": 0.9951385477290643,
+            "finite": true
+          },
+          "current_k": {
+            "mae": 0.3691901516289541,
+            "rmse": 0.4651319249163659,
+            "max_abs": 2.0560701098293066,
+            "cosine": 0.9486197016151113,
+            "finite": true
+          },
+          "current_v": {
+            "mae": 0.15242362244539853,
+            "rmse": 0.27566166150421867,
+            "max_abs": 3.89872145652771,
+            "cosine": 0.9584443857530028,
+            "finite": true
+          },
+          "frame1_coarse_mask_iou_vs_fp32": 0.967366790086503
+        },
+        "EfficientViTSamL0Encoder": {
+          "mean_embedding_cosine": 0.35768179906678943,
+          "mean_embedding_mae": 0.07506563671314626
+        },
+        "EfficientViTSamL0_paired": {
+          "mean_mask_logits_mae": 5.210843245026371,
+          "mean_mask_logits_cosine": 0.9589714310637808,
+          "mean_standalone_mask_iou_vs_fp32": 0.4344447419300218
+        }
+      },
+      "end_to_end": [
+        {
+          "scope": "deaot_only",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference"
+          ],
+          "total_5model_bytes": 179543204,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 1,
+            "mean_object_iou": 0.9783815620318415,
+            "min_object_iou": 0.679771265189421,
+            "per_object_global_iou": [
+              0.9912647766502772,
+              0.9858082122377542,
+              0.9528369532533019
+            ],
+            "elapsed_s": 48.55
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 1,
+            "mean_object_iou": 0.9782873947244147,
+            "min_object_iou": 0.679771265189421,
+            "per_object_global_iou": [
+              0.9912582811766995,
+              0.9856641967632175,
+              0.9528143684873999
+            ]
+          }
+        },
+        {
+          "scope": "sam_only",
+          "palettized_models": [
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 95495713,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.3487108698421575,
+            "min_object_iou": 0.17262830482115085,
+            "per_object_global_iou": [
+              0.2639650063034497,
+              0.3945053705844211,
+              0.33626487325400933
+            ],
+            "elapsed_s": 47.32
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.3487039413386272,
+            "min_object_iou": 0.17262830482115085,
+            "per_object_global_iou": [
+              0.2639647181842592,
+              0.3944833419482167,
+              0.33626487325400933
+            ]
+          }
+        },
+        {
+          "scope": "deaot_plus_sam",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference",
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 58325712,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.36873837100308754,
+            "min_object_iou": 0.17480719794344474,
+            "per_object_global_iou": [
+              0.3370123640600267,
+              0.40427533457187564,
+              0.34827835397815754
+            ],
+            "elapsed_s": 47.1
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.3687351770448288,
+            "min_object_iou": 0.17480719794344474,
+            "per_object_global_iou": [
+              0.33701188755076866,
+              0.4042605497300517,
+              0.34827835397815754
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tag": "fp32_kmeans_4bit_pt",
+      "sizes": {
+        "DeAOTTVideoStep": {
+          "total_bytes": 4892543,
+          "weight_bytes": 4314496,
+          "compression_ratio": 6.889
+        },
+        "DeAOTTMemoryWrite": {
+          "total_bytes": 483247,
+          "weight_bytes": 478272,
+          "compression_ratio": 7.843
+        },
+        "DeAOTTReference": {
+          "total_bytes": 2039066,
+          "weight_bytes": 1947136,
+          "compression_ratio": 7.198
+        },
+        "EfficientViTSamL0Encoder": {
+          "total_bytes": 15759196,
+          "weight_bytes": 15620288,
+          "compression_ratio": 7.807
+        },
+        "EfficientViTSamL0Decoder": {
+          "total_bytes": 5354984,
+          "weight_bytes": 5259264,
+          "compression_ratio": 7.752
+        }
+      },
+      "stage_fidelity": {
+        "DeAOTTReference": {
+          "key": {
+            "mae": 0.5257280554525113,
+            "rmse": 0.6763894518733737,
+            "max_abs": 4.022658586502075,
+            "cosine": 0.8886339092193373,
+            "finite": true
+          },
+          "value": {
+            "mae": 0.2107741965172053,
+            "rmse": 0.38282685340137446,
+            "max_abs": 6.081228971481323,
+            "cosine": 0.9182724963915311,
+            "finite": true
+          },
+          "id_value": {
+            "mae": 0.0297530336510116,
+            "rmse": 0.05836498377593209,
+            "max_abs": 2.9151701107621193,
+            "cosine": 0.988961724223267,
+            "finite": true
+          }
+        },
+        "DeAOTTMemoryWrite": {
+          "id_v": {
+            "mae": 0.029753020833721125,
+            "rmse": 0.05836496748525485,
+            "max_abs": 2.9151701107621193,
+            "cosine": 0.9889617303397318,
+            "finite": true
+          }
+        },
+        "DeAOTTVideoStep": {
+          "mask_logits": {
+            "mae": 1.0493229454269226,
+            "rmse": 1.3472471716682315,
+            "max_abs": 12.18190622329712,
+            "cosine": 0.9686481501637231,
+            "finite": true
+          },
+          "current_k": {
+            "mae": 0.5283712320291685,
+            "rmse": 0.6793000554245546,
+            "max_abs": 3.8769006729125977,
+            "cosine": 0.8875492148393401,
+            "finite": true
+          },
+          "current_v": {
+            "mae": 0.21090226890728053,
+            "rmse": 0.38343421512419706,
+            "max_abs": 6.370696246623993,
+            "cosine": 0.9181642340573789,
+            "finite": true
+          },
+          "frame1_coarse_mask_iou_vs_fp32": 0.9122583632763948
+        },
+        "EfficientViTSamL0Encoder": {
+          "mean_embedding_cosine": 0.35606095140986926,
+          "mean_embedding_mae": 0.07465948773878721
+        },
+        "EfficientViTSamL0_paired": {
+          "mean_mask_logits_mae": 4.926906224458399,
+          "mean_mask_logits_cosine": 0.9639005351179712,
+          "mean_standalone_mask_iou_vs_fp32": 0.39776351668633686
+        }
+      },
+      "end_to_end": [
+        {
+          "scope": "deaot_only",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference"
+          ],
+          "total_5model_bytes": 171955805,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.8517976905114379,
+            "min_object_iou": 0.05159653203637132,
+            "per_object_global_iou": [
+              0.9759752391490863,
+              0.6389901665210899,
+              0.8173288403720818
+            ],
+            "elapsed_s": 50.06
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.8518001887517301,
+            "min_object_iou": 0.05159653203637132,
+            "per_object_global_iou": [
+              0.9759784465131943,
+              0.6389580820775239,
+              0.8173471755601965
+            ]
+          }
+        },
+        {
+          "scope": "sam_only",
+          "palettized_models": [
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 73286436,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.35042360100269315,
+            "min_object_iou": 0.14526298986351663,
+            "per_object_global_iou": [
+              0.22806047254064155,
+              0.39333145478314296,
+              0.378853666877377
+            ],
+            "elapsed_s": 47.02
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.35041412027633473,
+            "min_object_iou": 0.14526298986351663,
+            "per_object_global_iou": [
+              0.22806134695199876,
+              0.39331614786891,
+              0.378853666877377
+            ]
+          }
+        },
+        {
+          "scope": "deaot_plus_sam",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference",
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 28529036,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.3558127695105188,
+            "min_object_iou": 0.2005538551231599,
+            "per_object_global_iou": [
+              0.2919516247440207,
+              0.38258202135050245,
+              0.37695627038857
+            ],
+            "elapsed_s": 46.74
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.3558099164007031,
+            "min_object_iou": 0.2005538551231599,
+            "per_object_global_iou": [
+              0.291952761167061,
+              0.38257844494786647,
+              0.37695627038857
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tag": "fp32_kmeans_6bit_pt",
+      "sizes": {
+        "DeAOTTVideoStep": {
+          "total_bytes": 6964904,
+          "weight_bytes": 6386816,
+          "compression_ratio": 4.839
+        },
+        "DeAOTTMemoryWrite": {
+          "total_bytes": 719855,
+          "weight_bytes": 714880,
+          "compression_ratio": 5.265
+        },
+        "DeAOTTReference": {
+          "total_bytes": 2951727,
+          "weight_bytes": 2859776,
+          "compression_ratio": 4.972
+        },
+        "EfficientViTSamL0Encoder": {
+          "total_bytes": 23435885,
+          "weight_bytes": 23296960,
+          "compression_ratio": 5.25
+        },
+        "EfficientViTSamL0Decoder": {
+          "total_bytes": 7948344,
+          "weight_bytes": 7852544,
+          "compression_ratio": 5.222
+        }
+      },
+      "stage_fidelity": {
+        "DeAOTTReference": {
+          "key": {
+            "mae": 0.12066022765956262,
+            "rmse": 0.15221629017921207,
+            "max_abs": 0.7623305320739746,
+            "cosine": 0.9945695430638547,
+            "finite": true
+          },
+          "value": {
+            "mae": 0.04947050633839894,
+            "rmse": 0.09098031069765183,
+            "max_abs": 1.6706819534301758,
+            "cosine": 0.995550349491892,
+            "finite": true
+          },
+          "id_value": {
+            "mae": 0.007349088111084018,
+            "rmse": 0.011618018396522366,
+            "max_abs": 0.20965576171875,
+            "cosine": 0.9995643779356653,
+            "finite": true
+          }
+        },
+        "DeAOTTMemoryWrite": {
+          "id_v": {
+            "mae": 0.007349033426917401,
+            "rmse": 0.011617947529034672,
+            "max_abs": 0.2096567153930664,
+            "cosine": 0.9995643831907765,
+            "finite": true
+          }
+        },
+        "DeAOTTVideoStep": {
+          "mask_logits": {
+            "mae": 0.9596256245586451,
+            "rmse": 1.2250543507367848,
+            "max_abs": 10.87891674041748,
+            "cosine": 0.9705576110054135,
+            "finite": true
+          },
+          "current_k": {
+            "mae": 0.11883757151321135,
+            "rmse": 0.14966643359583484,
+            "max_abs": 0.7960264682769775,
+            "cosine": 0.994742259801783,
+            "finite": true
+          },
+          "current_v": {
+            "mae": 0.04857433903568819,
+            "rmse": 0.08894322158840243,
+            "max_abs": 1.3634405136108398,
+            "cosine": 0.9957534792582226,
+            "finite": true
+          },
+          "frame1_coarse_mask_iou_vs_fp32": 0.9450254113515761
+        },
+        "EfficientViTSamL0Encoder": {
+          "mean_embedding_cosine": 0.3631457395756315,
+          "mean_embedding_mae": 0.07540388517959296
+        },
+        "EfficientViTSamL0_paired": {
+          "mean_mask_logits_mae": 5.161953604489975,
+          "mean_mask_logits_cosine": 0.9655190870890624,
+          "mean_standalone_mask_iou_vs_fp32": 0.5260563440751187
+        }
+      },
+      "end_to_end": [
+        {
+          "scope": "deaot_only",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference"
+          ],
+          "total_5model_bytes": 175177435,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.8505018289698918,
+            "min_object_iou": 0.16844021282553906,
+            "per_object_global_iou": [
+              0.9848467393473664,
+              0.5982262628512419,
+              0.8292100672304914
+            ],
+            "elapsed_s": 47.26
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.8505232277407662,
+            "min_object_iou": 0.16844021282553906,
+            "per_object_global_iou": [
+              0.9848499845043753,
+              0.5982271226940445,
+              0.8292100672304914
+            ]
+          }
+        },
+        {
+          "scope": "sam_only",
+          "palettized_models": [
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 83556485,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.47260184894580654,
+            "min_object_iou": 0.1626290611728389,
+            "per_object_global_iou": [
+              0.24993705971695787,
+              0.5744207997254162,
+              0.5549820898971614
+            ],
+            "elapsed_s": 47.04
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.4726160371057247,
+            "min_object_iou": 0.1626290611728389,
+            "per_object_global_iou": [
+              0.24993792935817435,
+              0.5744333028692059,
+              0.5549970631000183
+            ]
+          }
+        },
+        {
+          "scope": "deaot_plus_sam",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference",
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 42020715,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.42143977753075873,
+            "min_object_iou": 0.12725880551301685,
+            "per_object_global_iou": [
+              0.2911348135092371,
+              0.3570561050470873,
+              0.5432563698799067
+            ],
+            "elapsed_s": 47.19
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.42146129531100957,
+            "min_object_iou": 0.12725880551301685,
+            "per_object_global_iou": [
+              0.29113584062456827,
+              0.35705665268361964,
+              0.543271009419733
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tag": "fp32_kmeans_8bit_pt",
+      "sizes": {
+        "DeAOTTVideoStep": {
+          "total_bytes": 9073573,
+          "weight_bytes": 8495360,
+          "compression_ratio": 3.715
+        },
+        "DeAOTTMemoryWrite": {
+          "total_bytes": 957617,
+          "weight_bytes": 952640,
+          "compression_ratio": 3.958
+        },
+        "DeAOTTReference": {
+          "total_bytes": 3890293,
+          "weight_bytes": 3798272,
+          "compression_ratio": 3.773
+        },
+        "EfficientViTSamL0Encoder": {
+          "total_bytes": 31151795,
+          "weight_bytes": 31012800,
+          "compression_ratio": 3.949
+        },
+        "EfficientViTSamL0Decoder": {
+          "total_bytes": 10571054,
+          "weight_bytes": 10475200,
+          "compression_ratio": 3.927
+        }
+      },
+      "stage_fidelity": {
+        "DeAOTTReference": {
+          "key": {
+            "mae": 0.02834271709314902,
+            "rmse": 0.03588470846300013,
+            "max_abs": 0.19691405072808266,
+            "cosine": 0.9996990531083761,
+            "finite": true
+          },
+          "value": {
+            "mae": 0.01104636784531804,
+            "rmse": 0.020102283187352164,
+            "max_abs": 0.34787142276763916,
+            "cosine": 0.9997833044375971,
+            "finite": true
+          },
+          "id_value": {
+            "mae": 0.00203062562213146,
+            "rmse": 0.0033656813829643765,
+            "max_abs": 0.041594743728637695,
+            "cosine": 0.99996348617678,
+            "finite": true
+          }
+        },
+        "DeAOTTMemoryWrite": {
+          "id_v": {
+            "mae": 0.0020304983904227496,
+            "rmse": 0.003365479608251763,
+            "max_abs": 0.04158377647399902,
+            "cosine": 0.9999634907100826,
+            "finite": true
+          }
+        },
+        "DeAOTTVideoStep": {
+          "mask_logits": {
+            "mae": 0.9506957778795568,
+            "rmse": 1.2183877376036156,
+            "max_abs": 10.184224128723145,
+            "cosine": 0.9711110433015343,
+            "finite": true
+          },
+          "current_k": {
+            "mae": 0.02781827365329634,
+            "rmse": 0.0352120227229512,
+            "max_abs": 0.18254661560058594,
+            "cosine": 0.9997098152258804,
+            "finite": true
+          },
+          "current_v": {
+            "mae": 0.010792983662232664,
+            "rmse": 0.019557330657950164,
+            "max_abs": 0.39600956439971924,
+            "cosine": 0.9997951032871405,
+            "finite": true
+          },
+          "frame1_coarse_mask_iou_vs_fp32": 0.953624060083087
+        },
+        "EfficientViTSamL0Encoder": {
+          "mean_embedding_cosine": 0.8703108749827131,
+          "mean_embedding_mae": 0.03437794253389037
+        },
+        "EfficientViTSamL0_paired": {
+          "mean_mask_logits_mae": 1.8562873422493311,
+          "mean_mask_logits_cosine": 0.9954674247413866,
+          "mean_standalone_mask_iou_vs_fp32": 0.9233686203134812
+        }
+      },
+      "end_to_end": [
+        {
+          "scope": "deaot_only",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference"
+          ],
+          "total_5model_bytes": 178462432,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.8382928146900444,
+            "min_object_iou": 0.04292527821939587,
+            "per_object_global_iou": [
+              0.9827243362788938,
+              0.542659635262625,
+              0.832390338243766
+            ],
+            "elapsed_s": 46.89
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.8383133214869296,
+            "min_object_iou": 0.04292527821939587,
+            "per_object_global_iou": [
+              0.9827275696054372,
+              0.5426557510189554,
+              0.832390338243766
+            ]
+          }
+        },
+        {
+          "scope": "sam_only",
+          "palettized_models": [
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 93895105,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.8813034721275635,
+            "min_object_iou": 0.6825568797399784,
+            "per_object_global_iou": [
+              0.8315029756263977,
+              0.9405449901613094,
+              0.8554225026240646
+            ],
+            "elapsed_s": 46.92
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.8812893885058124,
+            "min_object_iou": 0.6825568797399784,
+            "per_object_global_iou": [
+              0.8315087851238165,
+              0.9405021680170961,
+              0.8554434437145888
+            ]
+          }
+        },
+        {
+          "scope": "deaot_plus_sam",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference",
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 55644332,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.7874511497845735,
+            "min_object_iou": 0.028328611898016998,
+            "per_object_global_iou": [
+              0.7906411869714085,
+              0.6719595127175078,
+              0.7986354397540523
+            ],
+            "elapsed_s": 47.81
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.7874740621685533,
+            "min_object_iou": 0.028328611898016998,
+            "per_object_global_iou": [
+              0.7906464694324057,
+              0.6719581609520341,
+              0.7986538107981125
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tag": "selective_4bit",
+      "sizes": {
+        "DeAOTTVideoStep": {
+          "total_bytes": 4493508,
+          "weight_bytes": 3916352,
+          "compression_ratio": 7.501
+        },
+        "DeAOTTMemoryWrite": {
+          "total_bytes": 483247,
+          "weight_bytes": 478272,
+          "compression_ratio": 7.843
+        },
+        "DeAOTTReference": {
+          "total_bytes": 2039066,
+          "weight_bytes": 1947136,
+          "compression_ratio": 7.198
+        },
+        "EfficientViTSamL0Encoder": {
+          "total_bytes": 46728543,
+          "weight_bytes": 46591680,
+          "compression_ratio": 2.633
+        },
+        "EfficientViTSamL0Decoder": {
+          "total_bytes": 9544445,
+          "weight_bytes": 9448640,
+          "compression_ratio": 4.349
+        }
+      },
+      "stage_fidelity": {
+        "DeAOTTReference": {
+          "key": {
+            "mae": 0.5257280667915496,
+            "rmse": 0.6763894640267408,
+            "max_abs": 4.022656798362732,
+            "cosine": 0.8886339071977326,
+            "finite": true
+          },
+          "value": {
+            "mae": 0.21077422161699286,
+            "rmse": 0.3828269111960251,
+            "max_abs": 6.081248760223389,
+            "cosine": 0.9182724729331531,
+            "finite": true
+          },
+          "id_value": {
+            "mae": 0.0297530297063872,
+            "rmse": 0.058364975729996646,
+            "max_abs": 2.91516987234354,
+            "cosine": 0.9889617272520383,
+            "finite": true
+          }
+        },
+        "DeAOTTMemoryWrite": {
+          "id_v": {
+            "mae": 0.02975302140513,
+            "rmse": 0.05836497051886585,
+            "max_abs": 2.9151705875992775,
+            "cosine": 0.9889617294987727,
+            "finite": true
+          }
+        },
+        "DeAOTTVideoStep": {
+          "mask_logits": {
+            "mae": 0.41033304514380015,
+            "rmse": 0.5456057582189815,
+            "max_abs": 5.371187686920166,
+            "cosine": 0.9952431152604504,
+            "finite": true
+          },
+          "current_k": {
+            "mae": 0.4591218735587742,
+            "rmse": 0.5849982495285534,
+            "max_abs": 3.246859073638916,
+            "cosine": 0.9170844829120579,
+            "finite": true
+          },
+          "current_v": {
+            "mae": 0.17999914616002316,
+            "rmse": 0.3208308859942742,
+            "max_abs": 3.9668703079223633,
+            "cosine": 0.9432816392806121,
+            "finite": true
+          },
+          "frame1_coarse_mask_iou_vs_fp32": 0.9674679165078377
+        },
+        "EfficientViTSamL0Encoder": {
+          "mean_embedding_cosine": 0.9602216533065782,
+          "mean_embedding_mae": 0.020282292941417757
+        },
+        "EfficientViTSamL0_paired": {
+          "mean_mask_logits_mae": 1.0834845535325113,
+          "mean_mask_logits_cosine": 0.9985400578313264,
+          "mean_standalone_mask_iou_vs_fp32": 0.9475825279682711
+        }
+      },
+      "end_to_end": [
+        {
+          "scope": "deaot_only",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference"
+          ],
+          "total_5model_bytes": 171556770,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9737156942803928,
+            "min_object_iou": 0.7151401869158879,
+            "per_object_global_iou": [
+              0.9934156715197121,
+              0.9852189298803957,
+              0.934487337790928
+            ],
+            "elapsed_s": 47.77
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9737017588894479,
+            "min_object_iou": 0.7151401869158879,
+            "per_object_global_iou": [
+              0.9934124213563836,
+              0.9852006756213303,
+              0.934487337790928
+            ]
+          }
+        },
+        {
+          "scope": "sam_only",
+          "palettized_models": [
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 108445244,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9294689877867454,
+            "min_object_iou": 0.6677271120537293,
+            "per_object_global_iou": [
+              0.9325812200739249,
+              0.9608474681437943,
+              0.8809235461660948
+            ],
+            "elapsed_s": 47.6
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9294287668188459,
+            "min_object_iou": 0.6677271120537293,
+            "per_object_global_iou": [
+              0.9325752619597839,
+              0.9607836500764357,
+              0.8809235461660948
+            ]
+          }
+        },
+        {
+          "scope": "deaot_plus_sam",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference",
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 63288809,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9235765664839166,
+            "min_object_iou": 0.6614200769499825,
+            "per_object_global_iou": [
+              0.9291583698497722,
+              0.9582538315631878,
+              0.8693612334801762
+            ],
+            "elapsed_s": 47.54
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9235492376743343,
+            "min_object_iou": 0.6614200769499825,
+            "per_object_global_iou": [
+              0.9291524361585461,
+              0.9582120804462482,
+              0.8693612334801762
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tag": "selective_6bit",
+      "sizes": {
+        "DeAOTTVideoStep": {
+          "total_bytes": 6061598,
+          "weight_bytes": 5484416,
+          "compression_ratio": 5.561
+        },
+        "DeAOTTMemoryWrite": {
+          "total_bytes": 719855,
+          "weight_bytes": 714880,
+          "compression_ratio": 5.265
+        },
+        "DeAOTTReference": {
+          "total_bytes": 2951727,
+          "weight_bytes": 2859776,
+          "compression_ratio": 4.972
+        },
+        "EfficientViTSamL0Encoder": {
+          "total_bytes": 50927555,
+          "weight_bytes": 50790528,
+          "compression_ratio": 2.416
+        },
+        "EfficientViTSamL0Decoder": {
+          "total_bytes": 9544445,
+          "weight_bytes": 9448640,
+          "compression_ratio": 4.349
+        }
+      },
+      "stage_fidelity": {
+        "DeAOTTReference": {
+          "key": {
+            "mae": 0.12067498678660661,
+            "rmse": 0.1522311626874716,
+            "max_abs": 0.762101411819458,
+            "cosine": 0.9945684755034884,
+            "finite": true
+          },
+          "value": {
+            "mae": 0.04947072089123787,
+            "rmse": 0.09098288384235018,
+            "max_abs": 1.6723499298095703,
+            "cosine": 0.9955500765695339,
+            "finite": true
+          },
+          "id_value": {
+            "mae": 0.00734908904686461,
+            "rmse": 0.011618017399160557,
+            "max_abs": 0.2096562385559082,
+            "cosine": 0.9995643780140727,
+            "finite": true
+          }
+        },
+        "DeAOTTMemoryWrite": {
+          "id_v": {
+            "mae": 0.007349089200297193,
+            "rmse": 0.011618018637219575,
+            "max_abs": 0.2096562385559082,
+            "cosine": 0.9995643779237874,
+            "finite": true
+          }
+        },
+        "DeAOTTVideoStep": {
+          "mask_logits": {
+            "mae": 0.09259300340846542,
+            "rmse": 0.12084801132259226,
+            "max_abs": 1.1930365562438965,
+            "cosine": 0.9997184049220165,
+            "finite": true
+          },
+          "current_k": {
+            "mae": 0.10792924083087195,
+            "rmse": 0.13540823796765727,
+            "max_abs": 0.6917433738708496,
+            "cosine": 0.9957015506192123,
+            "finite": true
+          },
+          "current_v": {
+            "mae": 0.04272338187430602,
+            "rmse": 0.07738248576076506,
+            "max_abs": 1.3280999064445496,
+            "cosine": 0.9967913873869128,
+            "finite": true
+          },
+          "frame1_coarse_mask_iou_vs_fp32": 0.9909677078206257
+        },
+        "EfficientViTSamL0Encoder": {
+          "mean_embedding_cosine": 0.9951961481289533,
+          "mean_embedding_mae": 0.006721504652942021
+        },
+        "EfficientViTSamL0_paired": {
+          "mean_mask_logits_mae": 0.5817033666873919,
+          "mean_mask_logits_cosine": 0.9993926290368499,
+          "mean_standalone_mask_iou_vs_fp32": 0.9757707270202863
+        }
+      },
+      "end_to_end": [
+        {
+          "scope": "deaot_only",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference"
+          ],
+          "total_5model_bytes": 174274129,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 8,
+            "mean_object_iou": 0.9894210432909797,
+            "min_object_iou": 0.8304005990265818,
+            "per_object_global_iou": [
+              0.9971238010377902,
+              0.9925224068754713,
+              0.9753890273141836
+            ],
+            "elapsed_s": 47.51
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 8,
+            "mean_object_iou": 0.9893250371976902,
+            "min_object_iou": 0.8304005990265818,
+            "per_object_global_iou": [
+              0.9971303480435755,
+              0.9923555146212296,
+              0.9753890273141836
+            ]
+          }
+        },
+        {
+          "scope": "sam_only",
+          "palettized_models": [
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 112644256,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9640572100215038,
+            "min_object_iou": 0.6746987951807228,
+            "per_object_global_iou": [
+              0.9779979440356799,
+              0.9829734314467139,
+              0.9192961096644008
+            ],
+            "elapsed_s": 48.25
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.96403284006613,
+            "min_object_iou": 0.6746987951807228,
+            "per_object_global_iou": [
+              0.977994777543762,
+              0.9829209722437143,
+              0.9193177462629359
+            ]
+          }
+        },
+        {
+          "scope": "deaot_plus_sam",
+          "palettized_models": [
+            "DeAOTTVideoStep",
+            "DeAOTTMemoryWrite",
+            "DeAOTTReference",
+            "EfficientViTSamL0Encoder",
+            "EfficientViTSamL0Decoder"
+          ],
+          "total_5model_bytes": 70205180,
+          "vs_pytorch": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9615049551857278,
+            "min_object_iou": 0.6746987951807228,
+            "per_object_global_iou": [
+              0.9796635339473398,
+              0.9801536858258609,
+              0.9092913385826772
+            ],
+            "elapsed_s": 47.77
+          },
+          "vs_fp32_coreml": {
+            "evaluated_frames": 44,
+            "object_frame_pairs": 132,
+            "pixel_identical_frames": 0,
+            "mean_object_iou": 0.9614671552351652,
+            "min_object_iou": 0.6746987951807228,
+            "per_object_global_iou": [
+              0.9796603574757833,
+              0.980078449337189,
+              0.9093128156672179
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

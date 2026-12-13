@@ -16,6 +16,8 @@ struct TrackingDemoView: View {
     @State private var cadence = RefinementCadence.everyFrame
     @State private var compute = TrackingCompute.cpu
     @State private var prewarm = false
+    @State private var decoupledLive = true
+    @State private var decoupledBenchmark = false
     @State private var totalFrames = TrackingFixture.demo.frameCount
     @State private var report: URL?
 
@@ -48,7 +50,8 @@ struct TrackingDemoView: View {
         .sheet(isPresented: $showSettings) { trackingSettings }
         .fullScreenCover(isPresented: $live) {
             NavigationStack {
-                LiveTrackingView(cadence: cadence, compute: compute, prewarmPasses: prewarm ? 2 : 0)
+                LiveTrackingView(cadence: cadence, compute: compute, prewarmPasses: prewarm ? 2 : 0,
+                                 decoupledRefinement: decoupledLive)
                     .navigationTitle("Live tracking")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
@@ -203,8 +206,10 @@ struct TrackingDemoView: View {
                         }
                     }
                     Toggle("Pre-warm models (test)", isOn: $prewarm)
+                    Toggle("Decouple live refinement (async)", isOn: $decoupledLive)
+                    Toggle("Decouple demo/DAVIS refinement", isOn: $decoupledBenchmark)
                 } footer: {
-                    Text("DeAOT tracks every selected frame. Refinement controls how often DINO and EfficientViT-SAM run. Prewarming runs test predictions before timing starts.")
+                    Text("DeAOT tracks every selected frame. Refinement controls how often DINO and EfficientViT-SAM run. Decoupled mode runs refinement asynchronously so tracker frames never stall waiting on SAM/DINO.")
                 }
             }
             .navigationTitle("Tracking settings")
@@ -228,6 +233,7 @@ struct TrackingDemoView: View {
         let runCadence = cadence
         let runCompute = compute
         let prewarmPasses = prewarm ? 2 : 0
+        let runDecoupled = decoupledBenchmark
         let startedAt = Date()
         let os = UIDevice.current.systemVersion
         let device = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? Self.hardware()
@@ -263,6 +269,7 @@ struct TrackingDemoView: View {
                 let replay = TrackingReplay(resources: resources, fixture: fixture, compute: runCompute)
                 let (initialization, timings) = try await replay.run(prewarmPasses: prewarmPasses,
                                                                      cadence: runCadence,
+                                                                     decoupledRefinement: runDecoupled,
                          onInitialization: { initializationProfile = $0 },
                          onStageTiming: { frameStages.append($0) }) { index, rgb, labels in
                     evaluation.record(frame: index, labels: labels)
@@ -282,7 +289,9 @@ struct TrackingDemoView: View {
                     "trackerWidth": fixture.trackerWidth, "trackerHeight": fixture.trackerHeight,
                     "objects": fixture.objectCount ?? 3, "warmupSteps": 0,
                     "prewarmPasses": prewarmPasses,
-                    "refinementInterval": runCadence.rawValue, "skippedFramePolicy": "tracker_only",
+                    "refinementInterval": runCadence.rawValue,
+                    "decoupledRefinement": runDecoupled,
+                    "skippedFramePolicy": runDecoupled ? "async_tracker_only" : "tracker_only",
                     "seedInitializationMs": initialization, "framePreprocessingTimed": false,
                     "referenceSeedComputedOnDevice": false
                 ]

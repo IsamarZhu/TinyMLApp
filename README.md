@@ -200,6 +200,75 @@ selected frame and runs DINO and EfficientViT-SAM every third frame. The other
 frames use the tracker-only policy. Existing top-level JSON fields remain
 available for benchmark analysis scripts.
 
+See the [benchmark results index](benchmark%20results/README.md) for the recorded iPhone 13 Pro and iPhone 17 Pro Max (`iPhone18,2`) JSON outputs.
+
+## Reproducing Paper Results
+
+### 1. Mobile Validation, Prewarming, and On-Device Timing
+
+1. Install the app models and bundled 45-frame `TrackingDemo` clip (`1001_3iEIq5HBY1s`, `640 × 360`, 3 objects) via `.venv-assets/bin/python scripts/assets.py download`.
+2. Open `TinyMLApp.xcodeproj` in Xcode, select the **TinyMLApp** scheme, and set the Run build configuration to **Release**.
+3. For DAVIS `blackswan` (`854 × 480`, 1 object), prepare and import `.benchmark-data/DAVIS-blackswan-benchmark` as described in [Run DAVIS on iPhone](#run-davis-on-iphone).
+4. In the app's **Tracking** tab, configure **Tracking settings** (`CPU only`, `CPU + GPU`, `CPU + Neural Engine`, or `All compute units`; `Every frame` vs. `Every 3 frames`; **Pre-warm models (test)**; **Decouple demo/DAVIS refinement** / **Decouple live refinement (async)**), run **Run demo** or **Import DAVIS benchmark**, and tap **Export results JSON** to save the report.
+5. Recorded device reports live under [`benchmark results/iphone13pro/`](benchmark%20results/iphone13pro/) and [`benchmark results/iphone17promax/`](benchmark%20results/iphone17promax/) (summarized in [`benchmark results/README.md`](benchmark%20results/README.md)).
+
+### 2. Core ML Precision & Weight Compression (`coreML conversion/`)
+
+Run these commands from the **TinyMLApp repo root** using `.venv-davis` (created in [Build the DAVIS fixture from a clean checkout](#build-the-davis-fixture-from-a-clean-checkout)):
+
+- **Mixed-precision FP16 export & parity check:**
+
+  ```sh
+  .venv-davis/bin/python "coreML conversion/convert_fp16.py" --check
+  ```
+
+- **k-means palettization of DeAOT-T and EfficientViT-SAM L0 (`coreML conversion/palettized/`):**
+
+  ```sh
+  # Uniform bit-width sweeps (per-tensor and grouped-channel)
+  .venv-davis/bin/python "coreML conversion/palettize_models.py" --bits 8 6 4 2 --mode kmeans
+  .venv-davis/bin/python "coreML conversion/palettize_models.py" --bits 4 --mode kmeans --granularity per_grouped_channel --group-size 32
+
+  # Selective sensitive-layer-preserving presets
+  .venv-davis/bin/python "coreML conversion/palettize_models.py" --preset selective_6bit --fp16
+  .venv-davis/bin/python "coreML conversion/palettize_models.py" --preset selective_4bit --fp16
+  ```
+
+- **Evaluate compressed package sizes and `TrackingDemo` IoU vs. PyTorch:**
+
+  ```sh
+  .venv-davis/bin/python "coreML conversion/benchmark_palettized.py" --cadence 1
+  ```
+
+  Outputs are written to `coreML conversion/palettized/*/sizes.json` and [`benchmark results/palettization_benchmark.json`](benchmark%20results/palettization_benchmark.json). *(Encoder-only Light HQ-SAM / EfficientViT-SAM L0 compression tables on DAVIS ground-truth box prompts and iPhone **Photo** tab latency were benchmarked separately via Xcode/Light HQ-SAM encoder packages.)*
+
+### 3. Frame Skipping & Decoupled Refinement Studies
+
+- **`TrackingDemo` Core ML schedule sweep & iPhone 17 Pro Max projections** (evaluates `every_1/2/3/5/10`, `smem_only`, `tracker_only`, `every_3/5 + iou_sam`, and `conf<0.90/0.93/0.95` schedules):
+
+  ```sh
+  .venv-davis/bin/python "coreML conversion/benchmark_frame_skipping.py"
+  # Optional: also evaluate selective_6bit palettized packages
+  .venv-davis/bin/python "coreML conversion/benchmark_frame_skipping.py" --selective-6bit
+  ```
+
+  Saves results to [`benchmark results/frame_skipping_benchmark.json`](benchmark%20results/frame_skipping_benchmark.json).
+
+- **DAVIS 2017 `val` evaluation across all 13 schedules (30 sequences, 61 objects, 1,969 step frames):**
+  Uses the resolution-agnostic `LightHQ-SMem` PyTorch pipeline (`../LightHQ-SMem`) and official `vos_metrics.py` $\mathcal{J}$, $\mathcal{F}$, $\mathcal{J}\&\mathcal{F}$, and VOTS $Q$ metrics, with stage-calibrated iPhone 17 Pro Max latency projections (accepts `--votst-root` if VOTSt `data-public/votst` is present):
+
+  ```sh
+  .venv-davis/bin/python "coreML conversion/benchmark_datasets_frame_skipping.py" \
+    --davis-root ../final_project/hq-smem-deaot-sam-integrations/dmaot/datasets/DAVIS \
+    --device mps --workers 3 \
+    --output "benchmark results/davis_vost_frame_skipping.json"
+  ```
+
+  Saves results to [`benchmark results/davis_vost_frame_skipping.json`](benchmark%20results/davis_vost_frame_skipping.json).
+
+- **Synchronous vs. decoupled asynchronous refinement (`RefinementCoordinator`):**
+  Implemented in [`TinyMLApp/TrackingReplay.swift`](TinyMLApp/TrackingReplay.swift) (`decoupledRefinement: Bool`) and exposed in **Tracking settings** (`TrackingDemoView.swift` / `LiveTrackingView.swift`). Recorded Mac CPU-only Core ML replay (`sync_every1`, `sync_every3`, `decoupled_every1`) and simulated 30 fps `alwaysDiscardsLateVideoFrames` camera stream results are stored in [`benchmark results/decoupled_mac_profile.json`](benchmark%20results/decoupled_mac_profile.json).
+
 ### Upload assets to Google Drive (maintainer)
 
 Run `python3 scripts/assets.py pack` while all local assets are present. Upload these
